@@ -72,6 +72,10 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/manhwa | Tambah manhwa (Admin) |
 | PUT | /api/manhwa/:id | Ubah manhwa (Admin) |
 | DELETE | /api/manhwa/:id | Hapus manhwa (Admin) |
+| GET | /api/genre?search= | Daftar dan cari genre |
+| POST | /api/genre | Tambah genre (Admin) |
+| PUT | /api/genre/:id | Ubah genre (Admin) |
+| DELETE | /api/genre/:id | Hapus genre (Admin), ditolak jika masih dipakai manhwa |
 
 ## Status Fitur
 
@@ -89,8 +93,8 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | Refresh token otomatis | Selesai | 2 |
 | Cek sesi dan logout | Selesai | 2 |
 | UI berbeda untuk Admin dan User | Selesai (menu awal) | 2 |
-| CRUDS Manhwa dan Genre (Admin) | Belum | 3 |
-| Upload dan tampil cover | Belum | 3 |
+| CRUDS Manhwa dan Genre (Admin) | Selesai | 3 |
+| Upload dan tampil cover | Selesai | 3 |
 | CRUDS Progres Baca | Belum | 4 |
 | CRUDS Catatan | Belum | 5 |
 | CRUDS Koleksi | Belum | 5 |
@@ -103,7 +107,7 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 |---|---|---|
 | 1 | ERD, skema database, backend, register, login, kerangka MVVM dan navigasi. | Selesai |
 | 2 | Refresh token otomatis, cek sesi, logout, tampilan per role, validasi dan desain login/register. | Selesai |
-| 3 | Katalog | Belum |
+| 3 | CRUDS Manhwa dan Genre oleh Admin, filter genre dan pencarian judul, chapter terbaru dan status terbit, memilih cover dari perangkat, menyimpan salinan cover di storage lokal, dan menampilkan cover pada kartu dan halaman detail manhwa. | Selesai |
 | 4 | Progres Baca | Belum |
 | 5 | Catatan, Koleksi, dan Pengaturan akun | Belum |
 | 6 | Finalisasi | Belum |
