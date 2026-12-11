@@ -112,10 +112,9 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 
 ## Log Mingguan
 
-| Minggu | Capaian Utama |
+| Tanggal (`git log`) | Capaian Utama |
 |---|---|
-| Minggu 1 | Inisialisasi proyek Android (Jetpack Compose + MVVM), skema database MySQL, dan dokumen SRS |
-| Minggu 2 | Backend & Android Autentikasi (Register, Login, JWT Access & Refresh Token, Profile) serta manajemen Genre |
-| Minggu 3 | Backend & Android Katalog Manhwa (CRUDS, filter genre, detail manhwa, dan penyimpanan cover lokal) |
-| Minggu 4 | Backend & Android Progres Baca (CRUDS, ringkasan Home, carousel Lanjut Progres, dan streak membaca WIB) |
-| Minggu 5 | Backend & Android Catatan (CRUDS, pencarian judul/isi), Koleksi (many-to-many), Pengaturan Akun, penyesuaian UI penuh sesuai Figma, serta penyelarasan akhir SRS v0.3 |
+| 2026-11-12 | Inisialisasi project Android Jetpack Compose, README awal, serta struktur folder `backend/` dan `docs/` |
+| 2026-11-19 | Penambahan dependensi Navigation Compose & ViewModel, struktur paket MVVM, dan kerangka layar login/register/home |
+| 2026-11-27 s.d. 2026-11-28 | Backend autentikasi JWT (register, login, refresh, profile, seed admin), DataStore token, `LoginScreen`/`RegisterScreen`, dan ERD 6 entitas |
+| 2026-12-11 | Sesi login/splash/logout per role, migrasi kolom SRS, fitur Genre, Manhwa + cover lokal, Progres Baca & streak, Catatan, Koleksi (many-to-many), Pengaturan Akun, penyesuaian UI Figma, avatar Admin, serta notifikasi popup |
