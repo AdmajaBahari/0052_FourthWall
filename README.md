@@ -109,3 +109,13 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | Koleksi (Many-to-Many Manhwa, Detail & Kelola Isi Koleksi) | Selesai (Backend & Android) |
 | Pengaturan Akun (Ubah Nama & Password) | Selesai (Backend & Android) |
 | Navigasi Utama (Floating Pill Navbar, Menu Avatar & Glass Bottom Bar) | Selesai (Android - sesuai Figma) |
+
+## Log Mingguan
+
+| Minggu | Capaian Utama |
+|---|---|
+| Minggu 1 | Inisialisasi proyek Android (Jetpack Compose + MVVM), skema database MySQL, dan dokumen SRS |
+| Minggu 2 | Backend & Android Autentikasi (Register, Login, JWT Access & Refresh Token, Profile) serta manajemen Genre |
+| Minggu 3 | Backend & Android Katalog Manhwa (CRUDS, filter genre, detail manhwa, dan penyimpanan cover lokal) |
+| Minggu 4 | Backend & Android Progres Baca (CRUDS, ringkasan Home, carousel Lanjut Progres, dan streak membaca WIB) |
+| Minggu 5 | Backend & Android Catatan (CRUDS, pencarian judul/isi), Koleksi (many-to-many), Pengaturan Akun, penyesuaian UI penuh sesuai Figma, serta penyelarasan akhir SRS v0.3 |
