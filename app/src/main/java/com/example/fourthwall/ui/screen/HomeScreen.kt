@@ -191,7 +191,7 @@ private fun HeroReadingCarouselSection(
             isLoading && reading.isEmpty() -> Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(168.dp),
+                    .height(176.dp),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(color = AccentPink)
@@ -269,7 +269,7 @@ private fun HeroReadingCard(
     Row(
         modifier = Modifier
             .width(340.dp)
-            .height(168.dp)
+            .height(176.dp)
             .clip(cardShape)
             .background(heroBrush)
             .border(1.dp, GlassStroke, cardShape)
@@ -279,14 +279,14 @@ private fun HeroReadingCard(
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = progres.judul,
                 fontFamily = DisplayFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
+                fontSize = 20.sp,
+                lineHeight = 24.sp,
                 color = TextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -307,10 +307,11 @@ private fun HeroReadingCard(
 
             Row(
                 modifier = Modifier
+                    .height(36.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(AccentPink)
                     .clickable(onClick = onContinue)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -352,11 +353,11 @@ private fun EmptyHeroCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(168.dp)
+            .height(176.dp)
             .clip(cardShape)
             .background(heroBrush)
             .border(1.dp, GlassStroke, cardShape)
-            .padding(18.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -374,14 +375,16 @@ private fun EmptyHeroCard(
             Text(
                 text = "Belum ada manhwa berstatus Reading. Pilih manhwa di katalog untuk mulai.",
                 fontSize = 12.sp,
+                lineHeight = 17.sp,
                 color = TextSecondary
             )
             Row(
                 modifier = Modifier
+                    .height(36.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(AccentPink)
                     .clickable(onClick = onExplore)
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {

@@ -137,6 +137,14 @@ fun AppNavHost(
                         nama = user.nama,
                         role = user.role,
                         focusSearchOnStart = entry.arguments?.getBoolean("focusSearch") ?: false,
+                        onBackToHome = {
+                            navController.navigate(Routes.HOME) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    inclusive = false
+                                }
+                                launchSingleTop = true
+                            }
+                        },
                         onOpenDetail = { id ->
                             navController.navigate(Routes.manhwaDetail(id)) {
                                 launchSingleTop = true
@@ -182,6 +190,7 @@ fun AppNavHost(
                             }
                         },
                         onOpenExplore = { navigateMainTab(Routes.explore(false)) },
+                        onOpenExploreSearch = { navigateMainTab(Routes.explore(true)) },
                         onOpenGenre = {
                             navController.navigate(Routes.GENRE) { launchSingleTop = true }
                         },

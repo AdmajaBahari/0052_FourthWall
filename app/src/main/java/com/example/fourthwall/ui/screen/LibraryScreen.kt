@@ -72,6 +72,7 @@ fun LibraryScreen(
     onOpenProgresDetail: (Int) -> Unit,
     onOpenKoleksiDetail: (Int) -> Unit = {},
     onOpenExplore: () -> Unit,
+    onOpenExploreSearch: () -> Unit = onOpenExplore,
     onOpenGenre: () -> Unit = {},
     onOpenSettings: () -> Unit,
     onLogout: () -> Unit,
@@ -87,7 +88,7 @@ fun LibraryScreen(
             FloatingNavbar(
                 userName = nama,
                 userRole = role,
-                onSearchClick = onOpenExplore,
+                onSearchClick = onOpenExploreSearch,
                 onOpenSettings = onOpenSettings,
                 onOpenGenre = onOpenGenre,
                 onLogout = onLogout

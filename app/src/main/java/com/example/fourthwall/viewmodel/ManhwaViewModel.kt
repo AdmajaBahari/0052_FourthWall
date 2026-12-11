@@ -160,6 +160,10 @@ class ManhwaViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(form = null) }
     }
 
+    fun clearNotice() {
+        _uiState.update { it.copy(notice = null) }
+    }
+
     private fun updateForm(change: (ManhwaForm) -> ManhwaForm) {
         _uiState.update { state ->
             state.copy(form = state.form?.let { change(it).copy(serverError = null) })

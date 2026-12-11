@@ -42,6 +42,7 @@ import com.example.fourthwall.data.model.PROGRES_STATUS
 import com.example.fourthwall.ui.component.CoverImage
 import com.example.fourthwall.ui.component.FigmaFilterChip
 import com.example.fourthwall.ui.component.FigmaStatusChip
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
 import com.example.fourthwall.ui.theme.AccentPink
@@ -71,94 +72,105 @@ fun ProgresDetailScreen(
     LaunchedEffect(manhwaId) { viewModel.load(manhwaId) }
     LaunchedEffect(state.isDeleted) { if (state.isDeleted) onBack() }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        ScreenHeader("PROGRES BACA", onBack)
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ScreenHeader("PROGRES BACA", onBack)
 
-        val manhwa = state.manhwa
-        val loadError = state.loadError
-        when {
-            loadError != null -> Column {
-                Text(text = loadError, color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = { viewModel.load(manhwaId) }) { Text("Coba lagi") }
-            }
+            val manhwa = state.manhwa
+            val loadError = state.loadError
+            when {
+                loadError != null -> Column {
+                    Text(text = loadError, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { viewModel.load(manhwaId) }) { Text("Coba lagi") }
+                }
 
-            manhwa != null -> {
-                GlassGlowBox(cornerRadius = 22, modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        CoverImage(
-                            coverPath = manhwa.coverPath,
-                            seed = manhwa.id,
-                            shape = RoundedCornerShape(14.dp),
+                manhwa != null -> {
+                    GlassGlowBox(cornerRadius = 22, modifier = Modifier.fillMaxWidth()) {
+                        Row(
                             modifier = Modifier
-                                .width(92.dp)
-                                .height(132.dp)
-                        )
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Text(
-                                text = manhwa.judul,
-                                fontFamily = DisplayFontFamily,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                            CoverImage(
+                                coverPath = manhwa.coverPath,
+                                seed = manhwa.id,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .width(92.dp)
+                                    .height(132.dp)
                             )
-                            Text(
-                                text = "Author: ${manhwa.author}",
-                                fontSize = 12.sp,
-                                color = TextSecondary
-                            )
-                            Text(
-                                text = "Chapter Terbaru: Ch. ${manhwa.chapterTerbaru}",
-                                fontSize = 12.sp,
-                                color = TextSecondary
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(GlassAccentFill)
-                                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                                Text(
+                                    text = manhwa.judul,
+                                    fontFamily = DisplayFontFamily,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    text = "Author: ${manhwa.author}",
+                                    fontSize = 12.sp,
+                                    color = TextSecondary
+                                )
+                                Text(
+                                    text = "Chapter Terbaru: Ch. ${manhwa.chapterTerbaru}",
+                                    fontSize = 12.sp,
+                                    color = TextSecondary
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(
-                                        text = manhwa.genre,
-                                        fontSize = 11.sp,
-                                        color = AccentPink
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(GlassAccentFill)
+                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(
+                                            text = manhwa.genre,
+                                            fontSize = 11.sp,
+                                            color = AccentPink
+                                        )
+                                    }
+                                    FigmaStatusChip(status = manhwa.statusTerbit)
                                 }
-                                FigmaStatusChip(status = manhwa.statusTerbit)
                             }
                         }
                     }
+                    ProgresFormCard(state = state, viewModel = viewModel)
                 }
-                ProgresFormCard(state = state, viewModel = viewModel)
-            }
 
-            else -> Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = AccentPink)
+                else -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = AccentPink)
+                }
             }
         }
+
+        FloatingNoticePopup(
+            message = state.error ?: state.notice,
+            isError = state.error != null,
+            onDismiss = viewModel::clearNotice,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        )
     }
 
     if (state.showDelete) {
@@ -261,9 +273,6 @@ private fun ProgresFormCard(state: ProgresDetailState, viewModel: ProgresDetailV
                     }
                 }
             }
-
-            state.notice?.let { Text(text = it, color = AccentPink, fontSize = 12.sp) }
-            state.error?.let { Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
 
             Box(
                 modifier = Modifier

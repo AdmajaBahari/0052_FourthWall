@@ -95,6 +95,10 @@ class KoleksiViewModel : ViewModel() {
         _uiState.update { it.copy(form = null) }
     }
 
+    fun clearNotice() {
+        _uiState.update { it.copy(notice = null) }
+    }
+
     fun save() {
         val form = _uiState.value.form ?: return
         if (_uiState.value.isSaving) return
@@ -207,6 +211,10 @@ class KoleksiDetailViewModel : ViewModel() {
 
     fun closeAddPicker() {
         _uiState.update { it.copy(showAddPicker = false) }
+    }
+
+    fun clearNotice() {
+        _uiState.update { it.copy(notice = null) }
     }
 
     fun addManhwa(koleksiId: Int, manhwaId: Int) {

@@ -56,6 +56,7 @@ import com.example.fourthwall.repository.KoleksiRepository
 import com.example.fourthwall.repository.ProgresRepository
 import com.example.fourthwall.ui.component.CoverImage
 import com.example.fourthwall.ui.component.FigmaStatusChip
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
 import com.example.fourthwall.ui.theme.AccentPink
@@ -126,75 +127,87 @@ fun ManhwaDetailScreen(
         if (state.isDetailDeleted) onBack()
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        ScreenHeader("DETAIL MANHWA", onBack)
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ScreenHeader("DETAIL MANHWA", onBack)
 
-        val manhwa = state.detail
-        val error = state.detailError
-        when {
-            error != null -> Column {
-                Text(text = error, color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = { viewModel.loadDetail(manhwaId) }) { Text("Coba lagi") }
-            }
-
-            manhwa != null -> {
-                if (isAdmin) {
-                    AdminDetailActions(
-                        onEdit = { viewModel.openEdit(manhwa) },
-                        onDelete = { viewModel.askDelete(manhwa) }
-                    )
+            val manhwa = state.detail
+            val error = state.detailError
+            when {
+                error != null -> Column {
+                    Text(text = error, color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { viewModel.loadDetail(manhwaId) }) { Text("Coba lagi") }
                 }
 
-                ManhwaInfoFigmaCard(manhwa)
+                manhwa != null -> {
+                    if (isAdmin) {
+                        AdminDetailActions(
+                            onEdit = { viewModel.openEdit(manhwa) },
+                            onDelete = { viewModel.askDelete(manhwa) }
+                        )
+                    }
 
-                if (!isAdmin) {
-                    ProgresSayaCard(
-                        progres = myProgres,
-                        koleksiNotice = koleksiNotice,
-                        onOpenProgres = { onOpenProgres(manhwa.id) },
-                        onKoleksiClick = {
-                            koleksiNotice = null
-                            showKoleksiDialog = true
-                        }
-                    )
+                    ManhwaInfoFigmaCard(manhwa)
 
-                    CatatanPribadiCard(
-                        notes = myNotes,
-                        onAddNote = {
-                            noteForm = CatatanForm(
-                                manhwaId = manhwa.id,
-                                manhwaJudul = manhwa.judul
-                            )
-                        },
-                        onEditNote = { catatan ->
-                            noteForm = CatatanForm(
-                                id = catatan.id,
-                                manhwaId = catatan.manhwaId,
-                                manhwaJudul = catatan.manhwaJudul,
-                                judul = catatan.judul,
-                                isi = catatan.isi
-                            )
-                        },
-                        onDeleteNote = { deleteNoteTarget = it }
-                    )
+                    if (!isAdmin) {
+                        ProgresSayaCard(
+                            progres = myProgres,
+                            onOpenProgres = { onOpenProgres(manhwa.id) },
+                            onKoleksiClick = {
+                                koleksiNotice = null
+                                showKoleksiDialog = true
+                            }
+                        )
+
+                        CatatanPribadiCard(
+                            notes = myNotes,
+                            onAddNote = {
+                                noteForm = CatatanForm(
+                                    manhwaId = manhwa.id,
+                                    manhwaJudul = manhwa.judul
+                                )
+                            },
+                            onEditNote = { catatan ->
+                                noteForm = CatatanForm(
+                                    id = catatan.id,
+                                    manhwaId = catatan.manhwaId,
+                                    manhwaJudul = catatan.manhwaJudul,
+                                    judul = catatan.judul,
+                                    isi = catatan.isi
+                                )
+                            },
+                            onDeleteNote = { deleteNoteTarget = it }
+                        )
+                    }
                 }
-            }
 
-            else -> Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = AccentPink)
+                else -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = AccentPink)
+                }
             }
         }
+
+        FloatingNoticePopup(
+            message = koleksiNotice ?: state.notice,
+            onDismiss = {
+                koleksiNotice = null
+                viewModel.clearNotice()
+            },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        )
     }
 
     state.form?.let { form ->
@@ -528,7 +541,6 @@ private fun ManhwaInfoFigmaCard(manhwa: Manhwa) {
 @Composable
 private fun ProgresSayaCard(
     progres: Progres?,
-    koleksiNotice: String?,
     onOpenProgres: () -> Unit,
     onKoleksiClick: () -> Unit
 ) {
@@ -564,10 +576,6 @@ private fun ProgresSayaCard(
                 fontSize = 13.sp,
                 color = TextSecondary
             )
-
-            koleksiNotice?.let {
-                Text(text = it, fontSize = 12.sp, color = AccentPink)
-            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

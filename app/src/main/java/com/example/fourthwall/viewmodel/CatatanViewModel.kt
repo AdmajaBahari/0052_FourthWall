@@ -136,6 +136,10 @@ class CatatanViewModel : ViewModel() {
         _uiState.update { it.copy(form = null) }
     }
 
+    fun clearNotice() {
+        _uiState.update { it.copy(notice = null) }
+    }
+
     fun save() {
         val form = _uiState.value.form ?: return
         if (_uiState.value.isSaving) return

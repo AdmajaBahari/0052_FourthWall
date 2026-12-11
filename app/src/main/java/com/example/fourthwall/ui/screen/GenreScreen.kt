@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fourthwall.R
 import com.example.fourthwall.data.model.Genre
 import com.example.fourthwall.ui.component.FigmaSearchField
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
 import com.example.fourthwall.ui.theme.AccentPink
@@ -75,8 +76,6 @@ fun GenreScreen(
                 onValueChange = viewModel::onQueryChange,
                 placeholder = "Cari nama genre..."
             )
-
-            state.notice?.let { Text(text = it, color = AccentPink, fontSize = 12.sp) }
 
             val loadError = state.loadError
             when {
@@ -136,6 +135,14 @@ fun GenreScreen(
                 )
             }
         }
+
+        FloatingNoticePopup(
+            message = state.notice,
+            onDismiss = viewModel::clearNotice,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        )
     }
 
     state.form?.let { form ->

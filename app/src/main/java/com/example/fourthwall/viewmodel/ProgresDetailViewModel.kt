@@ -126,6 +126,10 @@ class ProgresDetailViewModel : ViewModel() {
         _uiState.update { it.copy(showDelete = false) }
     }
 
+    fun clearNotice() {
+        _uiState.update { it.copy(notice = null, error = null) }
+    }
+
     fun confirmDelete() {
         val id = _uiState.value.progresId ?: return
         viewModelScope.launch {

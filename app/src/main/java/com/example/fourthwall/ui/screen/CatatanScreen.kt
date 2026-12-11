@@ -53,6 +53,7 @@ import com.example.fourthwall.R
 import com.example.fourthwall.data.model.Catatan
 import com.example.fourthwall.data.model.Manhwa
 import com.example.fourthwall.ui.component.CoverImage
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassFill
@@ -84,10 +85,6 @@ fun CatatanTabContent(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            state.notice?.let {
-                Text(text = it, color = AccentPink, fontSize = 12.sp)
-            }
-
             val loadError = state.loadError
             when {
                 loadError != null -> Column {
@@ -150,6 +147,14 @@ fun CatatanTabContent(
                 color = OnAccent
             )
         }
+
+        FloatingNoticePopup(
+            message = state.notice,
+            onDismiss = viewModel::clearNotice,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 8.dp)
+        )
     }
 
     state.form?.let { form ->

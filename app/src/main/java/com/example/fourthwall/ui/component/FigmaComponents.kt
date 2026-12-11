@@ -1,5 +1,8 @@
 package com.example.fourthwall.ui.component
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +67,7 @@ import com.example.fourthwall.ui.theme.SurfaceDark
 import com.example.fourthwall.ui.theme.TextPrimary
 import com.example.fourthwall.ui.theme.TextSecondary
 import com.example.fourthwall.ui.theme.TopGlowBrush
+import kotlinx.coroutines.delay
 
 enum class MainTab(val label: String, val iconRes: Int) {
     HOME("Home", R.drawable.ic_fw_home),
@@ -83,6 +88,7 @@ fun FloatingNavbar(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
+    var showLogoutConfirm by remember { mutableStateOf(false) }
     val pillShape = RoundedCornerShape(30.dp)
 
     Box(
@@ -160,10 +166,10 @@ fun FloatingNavbar(
                                 showProfileDialog = true
                             }
                         )
-                        if (onOpenGenre != null) {
+                        if (userRole == "admin" && onOpenGenre != null) {
                             PopoverMenuItem(
                                 iconRes = R.drawable.ic_fw_folder,
-                                label = if (userRole == "admin") "Kelola Genre" else "Daftar Genre",
+                                label = "Kelola Genre",
                                 tint = TextPrimary,
                                 onClick = {
                                     menuExpanded = false
@@ -193,7 +199,7 @@ fun FloatingNavbar(
                             tint = StatusDropped,
                             onClick = {
                                 menuExpanded = false
-                                onLogout()
+                                showLogoutConfirm = true
                             }
                         )
                     }
@@ -223,6 +229,92 @@ fun FloatingNavbar(
                 }
             }
         )
+    }
+
+    if (showLogoutConfirm) {
+        LogoutConfirmDialog(
+            onConfirm = {
+                showLogoutConfirm = false
+                onLogout()
+            },
+            onDismiss = { showLogoutConfirm = false }
+        )
+    }
+}
+
+@Composable
+fun LogoutConfirmDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = SurfaceDark,
+        title = { Text("Keluar Akun", fontWeight = FontWeight.Bold) },
+        text = { Text("Yakin ingin keluar?") },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text("Keluar", color = StatusDropped, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Batal", color = TextSecondary)
+            }
+        }
+    )
+}
+
+@Composable
+fun FloatingNoticePopup(
+    message: String?,
+    isError: Boolean = false,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LaunchedEffect(message) {
+        if (!message.isNullOrBlank()) {
+            delay(3000)
+            onDismiss()
+        }
+    }
+
+    AnimatedVisibility(
+        visible = !message.isNullOrBlank(),
+        enter = fadeIn(),
+        exit = fadeOut(),
+        modifier = modifier
+    ) {
+        val shape = RoundedCornerShape(18.dp)
+        val borderColor = if (isError) StatusDropped else AccentPink
+        val bgColor = if (isError) SurfaceDark else SurfaceDark
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(16.dp, shape)
+                .clip(shape)
+                .background(bgColor)
+                .border(1.dp, borderColor.copy(alpha = 0.7f), shape)
+                .clickable(onClick = onDismiss)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = message.orEmpty(),
+                color = if (isError) StatusDropped else TextPrimary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "Tutup",
+                color = borderColor,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 12.dp)
+            )
+        }
     }
 }
 

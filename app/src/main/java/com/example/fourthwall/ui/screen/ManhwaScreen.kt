@@ -44,6 +44,7 @@ import com.example.fourthwall.ui.component.FigmaFilterChip
 import com.example.fourthwall.ui.component.FigmaManhwaCard
 import com.example.fourthwall.ui.component.FigmaSearchField
 import com.example.fourthwall.ui.component.FloatingNavbar
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassAccentFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -56,6 +57,7 @@ fun ManhwaScreen(
     nama: String,
     role: String,
     focusSearchOnStart: Boolean = false,
+    onBackToHome: () -> Unit = {},
     onOpenDetail: (Int) -> Unit,
     onOpenGenre: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -87,7 +89,7 @@ fun ManhwaScreen(
             FloatingNavbar(
                 userName = nama,
                 userRole = role,
-                onSearchClick = { runCatching { searchFocusRequester.requestFocus() } },
+                onSearchClick = onBackToHome,
                 onOpenSettings = onOpenSettings,
                 onOpenGenre = onOpenGenre,
                 onLogout = onLogout
@@ -136,8 +138,6 @@ fun ManhwaScreen(
                     }
                 }
             }
-
-            state.notice?.let { Text(text = it, color = AccentPink, fontSize = 12.sp) }
 
             val loadError = state.loadError
             when {
@@ -214,6 +214,14 @@ fun ManhwaScreen(
                 )
             }
         }
+
+        FloatingNoticePopup(
+            message = state.notice,
+            onDismiss = viewModel::clearNotice,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 20.dp, vertical = 78.dp)
+        )
     }
 
     state.form?.let { form ->

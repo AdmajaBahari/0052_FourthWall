@@ -47,6 +47,7 @@ import com.example.fourthwall.data.model.Koleksi
 import com.example.fourthwall.data.model.Manhwa
 import com.example.fourthwall.ui.component.CoverImage
 import com.example.fourthwall.ui.component.FigmaStatusChip
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
 import com.example.fourthwall.ui.theme.AccentPink
@@ -78,10 +79,6 @@ fun KoleksiTabContent(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            state.notice?.let {
-                Text(text = it, color = AccentPink, fontSize = 12.sp)
-            }
-
             val loadError = state.loadError
             when {
                 loadError != null -> Column {
@@ -143,6 +140,14 @@ fun KoleksiTabContent(
                 color = OnAccent
             )
         }
+
+        FloatingNoticePopup(
+            message = state.notice,
+            onDismiss = viewModel::clearNotice,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 8.dp)
+        )
     }
 
     state.form?.let { form ->
@@ -355,10 +360,6 @@ fun KoleksiDetailScreen(
         ) {
             ScreenHeader(state.detail?.nama ?: "KOLEKSI", onBack)
 
-            state.notice?.let {
-                Text(text = it, fontSize = 12.sp, color = AccentPink)
-            }
-
             val loadError = state.loadError
             val detail = state.detail
             when {
@@ -430,6 +431,14 @@ fun KoleksiDetailScreen(
                 color = OnAccent
             )
         }
+
+        FloatingNoticePopup(
+            message = state.notice,
+            onDismiss = viewModel::clearNotice,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        )
     }
 
     if (state.showAddPicker) {
