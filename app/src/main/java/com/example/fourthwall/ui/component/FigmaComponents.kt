@@ -148,17 +148,25 @@ fun FloatingNavbar(
                 .clip(pillShape)
                 .background(GlassBarSurface)
                 .border(1.dp, GlassStroke, pillShape)
-                .then(if (collapsed) Modifier.clickable(onClick = onExpand) else Modifier)
-                .padding(
-                    start = if (collapsed) 0.dp else 12.dp,
-                    end = if (collapsed) 0.dp else 10.dp
-                ),
+                .then(if (collapsed) Modifier.clickable(onClick = onExpand) else Modifier),
             contentAlignment = Alignment.Center
         ) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = if (collapsed) 14.dp else 24.dp)
+                    .height(1.dp)
+                    .background(TopGlowBrush)
+            )
             AnimatedContent(
                 targetState = collapsed,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "navbarContent"
+                label = "navbarContent",
+                modifier = Modifier.padding(
+                    start = if (collapsed) 0.dp else 12.dp,
+                    end = if (collapsed) 0.dp else 10.dp
+                )
             ) { isCollapsed ->
                 if (isCollapsed) {
                     Box(
@@ -358,8 +366,8 @@ fun FloatingNoticePopup(
     ) {
         val shape = RoundedCornerShape(18.dp)
         val borderColor = if (isError) StatusDropped else AccentPink
-        val bgColor = if (isError) SurfaceDark else SurfaceDark
-        Row(
+        val bgColor = SurfaceDark
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(16.dp, shape)
@@ -367,24 +375,37 @@ fun FloatingNoticePopup(
                 .background(bgColor)
                 .border(1.dp, borderColor.copy(alpha = 0.7f), shape)
                 .clickable(onClick = onDismiss)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = message.orEmpty(),
-                color = if (isError) StatusDropped else TextPrimary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .height(1.dp)
+                    .background(TopGlowBrush)
             )
-            Text(
-                text = "Tutup",
-                color = borderColor,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 12.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = message.orEmpty(),
+                    color = if (isError) StatusDropped else TextPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "Tutup",
+                    color = borderColor,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+            }
         }
     }
 }
@@ -427,7 +448,7 @@ fun GlassBottomBar(
     modifier: Modifier = Modifier
 ) {
     val barShape = RoundedCornerShape(36.dp)
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .height(72.dp)
@@ -435,50 +456,64 @@ fun GlassBottomBar(
             .clip(barShape)
             .background(GlassBarSurface)
             .border(1.dp, GlassStroke, barShape)
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        tabs.forEach { tab ->
-            val selected = tab == selectedTab
-            if (selected) {
-                Row(
-                    modifier = Modifier
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(AccentPink)
-                        .clickable { onSelectTab(tab) }
-                        .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(tab.iconRes),
-                        contentDescription = tab.label,
-                        tint = OnAccent,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        text = tab.label,
-                        color = OnAccent,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .clickable { onSelectTab(tab) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(tab.iconRes),
-                        contentDescription = tab.label,
-                        tint = TextSecondary,
-                        modifier = Modifier.size(24.dp)
-                    )
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+                .height(1.dp)
+                .background(TopGlowBrush)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            tabs.forEach { tab ->
+                val selected = tab == selectedTab
+                if (selected) {
+                    Row(
+                        modifier = Modifier
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .background(AccentPink)
+                            .clickable { onSelectTab(tab) }
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(tab.iconRes),
+                            contentDescription = tab.label,
+                            tint = OnAccent,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = tab.label,
+                            color = OnAccent,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(CircleShape)
+                            .clickable { onSelectTab(tab) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(tab.iconRes),
+                            contentDescription = tab.label,
+                            tint = TextSecondary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             }
         }
