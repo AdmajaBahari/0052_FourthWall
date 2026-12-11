@@ -26,13 +26,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,6 +71,10 @@ fun ManhwaScreen(
     val isAdmin = role == "admin"
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var isSearchActive by rememberSaveable(focusSearchOnStart) {
+        mutableStateOf(focusSearchOnStart)
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refresh()
@@ -75,7 +82,9 @@ fun ManhwaScreen(
 
     LaunchedEffect(focusSearchOnStart) {
         if (focusSearchOnStart) {
+            isSearchActive = true
             runCatching { searchFocusRequester.requestFocus() }
+            keyboardController?.show()
         }
     }
 
@@ -89,7 +98,15 @@ fun ManhwaScreen(
             FloatingNavbar(
                 userName = nama,
                 userRole = role,
-                onSearchClick = onBackToHome,
+                onSearchClick = {
+                    if (!isSearchActive) {
+                        isSearchActive = true
+                        runCatching { searchFocusRequester.requestFocus() }
+                        keyboardController?.show()
+                    } else {
+                        onBackToHome()
+                    }
+                },
                 onOpenSettings = onOpenSettings,
                 onOpenGenre = onOpenGenre,
                 onLogout = onLogout
@@ -99,7 +116,10 @@ fun ManhwaScreen(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
                 placeholder = "Cari judul manhwa...",
-                modifier = Modifier.focusRequester(searchFocusRequester)
+                focusRequester = searchFocusRequester,
+                onFocusChange = { focused ->
+                    if (focused) isSearchActive = true
+                }
             )
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

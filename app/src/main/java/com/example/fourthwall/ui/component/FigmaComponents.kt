@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -490,7 +493,9 @@ fun FigmaSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    onFocusChange: ((Boolean) -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(23.dp)
     Row(
@@ -529,7 +534,18 @@ fun FigmaSearchField(
                     fontSize = 13.sp,
                     color = TextPrimary
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
+                    )
+                    .then(
+                        if (onFocusChange != null) {
+                            Modifier.onFocusChanged { onFocusChange(it.isFocused) }
+                        } else {
+                            Modifier
+                        }
+                    )
             )
         }
     }
