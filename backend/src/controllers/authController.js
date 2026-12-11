@@ -92,8 +92,9 @@ async function login(req, res) {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: 'Terjadi kesalahan server' });
-  }
+  console.error(err);
+  return res.status(500).json({ message: 'Terjadi kesalahan server' });
+}
 }
 
 async function refresh(req, res) {
