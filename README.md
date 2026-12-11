@@ -76,38 +76,13 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/genres | Tambah genre (Admin) |
 | PUT | /api/genres/:id | Ubah genre (Admin) |
 | DELETE | /api/genres/:id | Hapus genre (Admin), ditolak jika masih dipakai manhwa |
+| GET | /api/progres?search=&status= | Daftar, cari, dan filter progres baca milik User |
+| GET | /api/progres/ringkasan | Ringkasan Home: jumlah Reading, Completed, Catatan, dan streak |
+| GET | /api/progres/:id | Detail progres (User) |
+| POST | /api/progres | Tambah progres, satu per manhwa (User) |
+| PUT | /api/progres/:id | Ubah chapter terakhir dan status (User) |
+| DELETE | /api/progres/:id | Hapus progres (User) |
 
 ## Status Fitur
 
-| Fitur | Status | Minggu |
-|---|---|---|
-| Setup repo dan project Android | Selesai | 1 |
-| README awal | Selesai | 1 |
-| [ERD 6 entitas](docs/ERD.md) | Selesai | 1 |
-| Skema database MySQL | Selesai | 1 |
-| Backend dan koneksi database | Selesai | 1 |
-| Register (API) | Selesai | 1 |
-| Login dengan JWT (API) | Selesai | 1 |
-| Kerangka MVVM dan Navigation Compose | Selesai | 1 |
-| UI login/register dengan validasi | Selesai | 2 |
-| Refresh token otomatis | Selesai | 2 |
-| Cek sesi dan logout | Selesai | 2 |
-| UI berbeda untuk Admin dan User | Selesai (menu awal) | 2 |
-| CRUDS Manhwa dan Genre (Admin) | Selesai | 3 |
-| Upload dan tampil cover | Selesai | 3 |
-| CRUDS Progres Baca | Belum | 4 |
-| CRUDS Catatan | Belum | 5 |
-| CRUDS Koleksi | Belum | 5 |
-| Pengaturan akun | Belum | 5 |
-| Finalisasi, validasi, dan error handling | Belum | 6 |
-
-## Log Mingguan
-
-| Minggu | Pekerjaan | Status |
-|---|---|---|
-| 1 | ERD, skema database, backend, register, login, kerangka MVVM dan navigasi. | Selesai |
-| 2 | Refresh token otomatis, cek sesi, logout, tampilan per role, validasi dan desain login/register. | Selesai |
-| 3 | CRUDS Manhwa dan Genre oleh Admin, filter genre dan pencarian judul, chapter terbaru dan status terbit, memilih cover dari perangkat, menyimpan salinan cover di storage lokal, dan menampilkan cover pada kartu dan halaman detail manhwa. | Selesai |
-| 4 | Progres Baca | Belum |
-| 5 | Catatan, Koleksi, dan Pengaturan akun | Belum |
-| 6 | Finalisasi | Belum |
+| Fitur | Status |
