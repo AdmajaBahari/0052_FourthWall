@@ -1,6 +1,7 @@
 package com.example.fourthwall.data.remote
 
 import android.content.Context
+import com.example.fourthwall.BuildConfig
 import com.example.fourthwall.data.local.TokenManager
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -10,9 +11,11 @@ import java.util.concurrent.TimeUnit
 
 object ApiConfig {
 
-    // 10.0.2.2 = alamat komputer host saat dijalankan di emulator.
+    // Diatur per build type di app/build.gradle.kts:
+    // debug (emulator) -> http://10.0.2.2:3000/api/
+    // release (HP)     -> http://IP_LAPTOP:3000/api/
     // Wajib diakhiri "/" agar path relatif Retrofit tersambung benar.
-    const val BASE_URL = "http://10.0.2.2:3000/api/"
+    val BASE_URL: String = BuildConfig.BASE_URL
 
     private lateinit var tokenManager: TokenManager
 
