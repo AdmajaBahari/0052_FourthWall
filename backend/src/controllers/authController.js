@@ -2,6 +2,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function teks(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 function buatAccessToken(user) {
   return jwt.sign(
     { id: user.id, role: user.role },
@@ -20,13 +26,21 @@ function buatRefreshToken(user) {
 
 async function register(req, res) {
   try {
-    const { nama, email, password } = req.body;
+    const nama = teks(req.body.nama);
+    const email = teks(req.body.email);
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
 
     if (!nama || !email || !password) {
       return res.status(400).json({ message: 'Nama, email, dan password wajib diisi' });
     }
-    if (password.length < 6) {
-      return res.status(400).json({ message: 'Password minimal 6 karakter' });
+    if (nama.length < 3 || nama.length > 100) {
+      return res.status(400).json({ message: 'Nama harus 3 sampai 100 karakter' });
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ message: 'Format email tidak valid' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: 'Password minimal 8 karakter' });
     }
 
     const sudahAda = await User.findOne({ where: { email } });
@@ -50,7 +64,8 @@ async function register(req, res) {
 
 async function login(req, res) {
   try {
-    const { email, password } = req.body;
+    const email = teks(req.body.email);
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email dan password wajib diisi' });
