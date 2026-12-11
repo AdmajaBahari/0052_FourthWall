@@ -245,9 +245,10 @@ private fun ReadingCarousel(
 
         HorizontalPager(
             state = pagerState,
-            pageSize = PageSize.Fixed(340.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            pageSpacing = 14.dp
+            pageSize = PageSize.Fill,
+            contentPadding = PaddingValues(horizontal = 32.dp),
+            pageSpacing = 12.dp,
+            modifier = Modifier.fillMaxWidth()
         ) { page ->
             val progres = reading[page % total]
             HeroReadingCard(
@@ -312,7 +313,7 @@ private fun HeroReadingCard(
 
     Row(
         modifier = modifier
-            .width(340.dp)
+            .fillMaxWidth()
             .height(176.dp)
             .clip(cardShape)
             .background(heroBrush)
