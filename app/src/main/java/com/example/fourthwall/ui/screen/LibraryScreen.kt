@@ -1,6 +1,17 @@
 package com.example.fourthwall.ui.screen
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +65,7 @@ import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.rememberNavbarCollapseState
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassStroke
 import com.example.fourthwall.ui.theme.OnAccent
@@ -115,9 +127,11 @@ fun LibraryScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(46.dp)
-                            .clip(RoundedCornerShape(23.dp))
-                            .background(AccentPink)
-                            .clickable(onClick = onOpenGenre),
+                            .smoothClickable(
+                                shape = RoundedCornerShape(23.dp),
+                                onClick = onOpenGenre
+                            )
+                            .background(AccentPink),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -176,7 +190,11 @@ fun LibraryScreen(
             onLogout = onLogout
         )
 
-        AnimatedVisibility(visible = showSearch) {
+        AnimatedVisibility(
+            visible = showSearch,
+            enter = expandVertically(tween(220, easing = FastOutSlowInEasing)) + fadeIn(tween(180)),
+            exit = shrinkVertically(tween(180, easing = FastOutSlowInEasing)) + fadeOut(tween(140))
+        ) {
             when (selectedTab) {
                 0 -> FigmaSearchField(
                     value = progresState.query,
@@ -206,51 +224,81 @@ fun LibraryScreen(
             LIBRARY_TABS.forEachIndexed { index, title ->
                 val active = selectedTab == index
                 val shape = RoundedCornerShape(20.dp)
+                val tabBg by animateColorAsState(
+                    targetValue = if (active) AccentPink else Color(0x14FFFFFF),
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    label = "libTabBg"
+                )
+                val tabBorder by animateColorAsState(
+                    targetValue = if (active) Color.Transparent else GlassStroke,
+                    animationSpec = tween(200),
+                    label = "libTabBorder"
+                )
+                val tabText by animateColorAsState(
+                    targetValue = if (active) Color(0xFF14080E) else Color(0xFFC9C3CE),
+                    animationSpec = tween(200),
+                    label = "libTabText"
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(40.dp)
-                        .clip(shape)
-                        .then(
-                            if (active) {
-                                Modifier.background(AccentPink)
-                            } else {
-                                Modifier
-                                    .background(Color(0x14FFFFFF))
-                                    .border(1.dp, GlassStroke, shape)
-                            }
+                        .smoothClickable(
+                            shape = shape,
+                            scaleDown = 0.95f,
+                            onClick = { selectedTab = index }
                         )
-                        .clickable { selectedTab = index },
+                        .background(tabBg)
+                        .border(1.dp, tabBorder, shape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = title,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (active) Color(0xFF14080E) else Color(0xFFC9C3CE)
+                        color = tabText
                     )
                 }
             }
         }
 
-        when (selectedTab) {
-            0 -> ProgresTabContent(
-                viewModel = progresViewModel,
-                onOpenDetail = onOpenProgresDetail,
-                onAddFromCatalog = onOpenExplore,
-                modifier = Modifier.weight(1f)
-            )
+        AnimatedContent(
+            targetState = selectedTab,
+            transitionSpec = {
+                val forward = targetState > initialState
+                val enterOffset: (Int) -> Int = { width -> if (forward) width / 8 else -width / 8 }
+                val exitOffset: (Int) -> Int = { width -> if (forward) -width / 10 else width / 10 }
+                (slideInHorizontally(
+                    initialOffsetX = enterOffset,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing)
+                ) + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(
+                        targetOffsetX = exitOffset,
+                        animationSpec = tween(190, easing = FastOutSlowInEasing)
+                    ) + fadeOut(tween(160)))
+            },
+            label = "libraryTabContent",
+            modifier = Modifier.weight(1f)
+        ) { tabIndex ->
+            when (tabIndex) {
+                0 -> ProgresTabContent(
+                    viewModel = progresViewModel,
+                    onOpenDetail = onOpenProgresDetail,
+                    onAddFromCatalog = onOpenExplore,
+                    modifier = Modifier.fillMaxSize()
+                )
 
-            1 -> CatatanTabContent(
-                viewModel = catatanViewModel,
-                modifier = Modifier.weight(1f)
-            )
+                1 -> CatatanTabContent(
+                    viewModel = catatanViewModel,
+                    modifier = Modifier.fillMaxSize()
+                )
 
-            else -> KoleksiTabContent(
-                onOpenDetail = onOpenKoleksiDetail,
-                viewModel = koleksiViewModel,
-                modifier = Modifier.weight(1f)
-            )
+                else -> KoleksiTabContent(
+                    onOpenDetail = onOpenKoleksiDetail,
+                    viewModel = koleksiViewModel,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 }
@@ -322,7 +370,8 @@ private fun ProgresTabContent(
                     items(state.items, key = { it.id }) { progres ->
                         ProgresFigmaCard(
                             progres = progres,
-                            onClick = { onOpenDetail(progres.manhwaId) }
+                            onClick = { onOpenDetail(progres.manhwaId) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -336,9 +385,12 @@ private fun ProgresTabContent(
                 .padding(bottom = 96.dp)
                 .size(56.dp)
                 .shadow(12.dp, CircleShape)
-                .clip(CircleShape)
-                .background(AccentPink)
-                .clickable(onClick = onAddFromCatalog),
+                .smoothClickable(
+                    shape = CircleShape,
+                    scaleDown = 0.90f,
+                    onClick = onAddFromCatalog
+                )
+                .background(AccentPink),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -352,11 +404,15 @@ private fun ProgresTabContent(
 }
 
 @Composable
-private fun ProgresFigmaCard(progres: Progres, onClick: () -> Unit) {
+private fun ProgresFigmaCard(
+    progres: Progres,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     GlassGlowBox(
         cornerRadius = 24,
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

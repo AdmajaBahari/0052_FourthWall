@@ -2,22 +2,36 @@ package com.example.fourthwall.ui.component
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,13 +54,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.ContentScale
@@ -71,11 +89,11 @@ import com.example.fourthwall.ui.theme.OnAccent
 import com.example.fourthwall.ui.theme.StatusCompleted
 import com.example.fourthwall.ui.theme.StatusCompletedBg
 import com.example.fourthwall.ui.theme.StatusDropped
+import com.example.fourthwall.ui.theme.StatusDroppedBg
 import com.example.fourthwall.ui.theme.StatusOnHold
 import com.example.fourthwall.ui.theme.StatusOnHoldBg
 import com.example.fourthwall.ui.theme.StatusReading
 import com.example.fourthwall.ui.theme.StatusReadingBg
-import com.example.fourthwall.ui.theme.StatusDroppedBg
 import com.example.fourthwall.ui.theme.SurfaceDark
 import com.example.fourthwall.ui.theme.TextPrimary
 import com.example.fourthwall.ui.theme.TextSecondary
@@ -89,6 +107,40 @@ enum class MainTab(val label: String, val iconRes: Int) {
     SETTINGS("Settings", R.drawable.ic_fw_sliders)
 }
 
+/**
+ * Efek tekan halus dengan pegas lembut tanpa pantulan berlebihan.
+ * Letakkan sebelum `.background(...)` / `.border(...)` agar seluruh bentuk ikut mengecil halus.
+ */
+fun Modifier.smoothClickable(
+    shape: Shape? = null,
+    enabled: Boolean = true,
+    scaleDown: Float = 0.96f,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) scaleDown else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.8f,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "smoothPressScale"
+    )
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .then(if (shape != null) Modifier.clip(shape) else Modifier)
+        .clickable(
+            interactionSource = interactionSource,
+            indication = LocalIndication.current,
+            enabled = enabled,
+            onClick = onClick
+        )
+}
+
 @Stable
 class NavbarCollapseState {
     var collapsed by mutableStateOf(false)
@@ -96,9 +148,9 @@ class NavbarCollapseState {
 
     val nestedScrollConnection = object : NestedScrollConnection {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            if (available.y < -8f) {
+            if (available.y < -10f) {
                 collapsed = true
-            } else if (available.y > 8f) {
+            } else if (available.y > 10f) {
                 collapsed = false
             }
             return Offset.Zero
@@ -136,7 +188,10 @@ fun FloatingNavbar(
     ) {
         val targetWidth by animateDpAsState(
             targetValue = if (collapsed) 56.dp else maxWidth,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            animationSpec = spring(
+                dampingRatio = 0.84f,
+                stiffness = Spring.StiffnessMediumLow
+            ),
             label = "navbarWidth"
         )
 
@@ -145,10 +200,19 @@ fun FloatingNavbar(
                 .width(targetWidth)
                 .height(54.dp)
                 .shadow(16.dp, pillShape)
-                .clip(pillShape)
+                .then(
+                    if (collapsed) {
+                        Modifier.smoothClickable(
+                            shape = pillShape,
+                            scaleDown = 0.92f,
+                            onClick = onExpand
+                        )
+                    } else {
+                        Modifier.clip(pillShape)
+                    }
+                )
                 .background(GlassBarSurface)
-                .border(1.dp, GlassStroke, pillShape)
-                .then(if (collapsed) Modifier.clickable(onClick = onExpand) else Modifier),
+                .border(1.dp, GlassStroke, pillShape),
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -161,7 +225,12 @@ fun FloatingNavbar(
             )
             AnimatedContent(
                 targetState = collapsed,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = {
+                    (fadeIn(tween(200, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.92f, animationSpec = tween(200))) togetherWith
+                        (fadeOut(tween(130)) +
+                            scaleOut(targetScale = 0.92f, animationSpec = tween(130)))
+                },
                 label = "navbarContent",
                 modifier = Modifier.padding(
                     start = if (collapsed) 0.dp else 12.dp,
@@ -202,10 +271,13 @@ fun FloatingNavbar(
                             Box(
                                 modifier = Modifier
                                     .size(36.dp)
-                                    .clip(CircleShape)
+                                    .smoothClickable(
+                                        shape = CircleShape,
+                                        scaleDown = 0.90f,
+                                        onClick = onSearchClick
+                                    )
                                     .background(GlassFill)
-                                    .border(1.dp, GlassStroke, CircleShape)
-                                    .clickable(onClick = onSearchClick),
+                                    .border(1.dp, GlassStroke, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -229,8 +301,11 @@ fun FloatingNavbar(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(38.dp)
-                                        .clip(CircleShape)
-                                        .clickable { menuExpanded = true }
+                                        .smoothClickable(
+                                            shape = CircleShape,
+                                            scaleDown = 0.92f,
+                                            onClick = { menuExpanded = true }
+                                        )
                                 )
 
                                 val popoverShape = RoundedCornerShape(22.dp)
@@ -360,8 +435,17 @@ fun FloatingNoticePopup(
 
     AnimatedVisibility(
         visible = !message.isNullOrBlank(),
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = slideInVertically(
+            initialOffsetY = { -it / 2 },
+            animationSpec = spring(
+                dampingRatio = 0.78f,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        ) + fadeIn(tween(200)),
+        exit = slideOutVertically(
+            targetOffsetY = { -it / 2 },
+            animationSpec = tween(180, easing = FastOutSlowInEasing)
+        ) + fadeOut(tween(160)),
         modifier = modifier
     ) {
         val shape = RoundedCornerShape(18.dp)
@@ -371,10 +455,9 @@ fun FloatingNoticePopup(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(16.dp, shape)
-                .clip(shape)
+                .smoothClickable(shape = shape, scaleDown = 0.98f, onClick = onDismiss)
                 .background(bgColor)
                 .border(1.dp, borderColor.copy(alpha = 0.7f), shape)
-                .clickable(onClick = onDismiss)
         ) {
             Box(
                 modifier = Modifier
@@ -414,13 +497,13 @@ fun FloatingNoticePopup(
 private fun PopoverMenuItem(
     iconRes: Int,
     label: String,
-    tint: androidx.compose.ui.graphics.Color,
+    tint: Color,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .smoothClickable(scaleDown = 0.97f, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -475,44 +558,66 @@ fun GlassBottomBar(
         ) {
             tabs.forEach { tab ->
                 val selected = tab == selectedTab
-                if (selected) {
-                    Row(
-                        modifier = Modifier
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(26.dp))
-                            .background(AccentPink)
-                            .clickable { onSelectTab(tab) }
-                            .padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                val itemShape = RoundedCornerShape(26.dp)
+                val pillColor by animateColorAsState(
+                    targetValue = if (selected) AccentPink else Color.Transparent,
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    label = "bottomTabBg"
+                )
+                val contentTint by animateColorAsState(
+                    targetValue = if (selected) OnAccent else TextSecondary,
+                    animationSpec = tween(200),
+                    label = "bottomTabTint"
+                )
+                val horizontalPad by animateDpAsState(
+                    targetValue = if (selected) 18.dp else 14.dp,
+                    animationSpec = spring(
+                        dampingRatio = 0.82f,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "bottomTabPad"
+                )
+
+                Row(
+                    modifier = Modifier
+                        .height(48.dp)
+                        .smoothClickable(
+                            shape = itemShape,
+                            scaleDown = 0.93f,
+                            onClick = { onSelectTab(tab) }
+                        )
+                        .background(pillColor)
+                        .padding(horizontal = horizontalPad),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(tab.iconRes),
+                        contentDescription = tab.label,
+                        tint = contentTint,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    AnimatedVisibility(
+                        visible = selected,
+                        enter = fadeIn(tween(180)) + expandHorizontally(
+                            animationSpec = spring(
+                                dampingRatio = 0.84f,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        ),
+                        exit = fadeOut(tween(120)) + shrinkHorizontally(
+                            animationSpec = tween(180, easing = FastOutSlowInEasing)
+                        )
                     ) {
-                        Icon(
-                            painter = painterResource(tab.iconRes),
-                            contentDescription = tab.label,
-                            tint = OnAccent,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Text(
-                            text = tab.label,
-                            color = OnAccent,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .clickable { onSelectTab(tab) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(tab.iconRes),
-                            contentDescription = tab.label,
-                            tint = TextSecondary,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = tab.label,
+                                color = OnAccent,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
@@ -528,20 +633,28 @@ fun FigmaFilterChip(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(16.dp)
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) AccentPink else GlassFill,
+        animationSpec = tween(200, easing = FastOutSlowInEasing),
+        label = "chipBg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) Color.Transparent else GlassStroke,
+        animationSpec = tween(200),
+        label = "chipBorder"
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (selected) OnAccent else TextSecondary,
+        animationSpec = tween(200),
+        label = "chipText"
+    )
+
     Box(
         modifier = modifier
             .height(32.dp)
-            .clip(shape)
-            .then(
-                if (selected) {
-                    Modifier.background(AccentPink)
-                } else {
-                    Modifier
-                        .background(GlassFill)
-                        .border(1.dp, GlassStroke, shape)
-                }
-            )
-            .clickable(onClick = onClick)
+            .smoothClickable(shape = shape, scaleDown = 0.94f, onClick = onClick)
+            .background(bgColor)
+            .border(1.dp, borderColor, shape)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -549,7 +662,7 @@ fun FigmaFilterChip(
             text = label,
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) OnAccent else TextSecondary
+            color = textColor
         )
     }
 }
@@ -564,10 +677,13 @@ fun FigmaStatusChip(status: String, modifier: Modifier = Modifier) {
         "Tamat" -> GlassFillStrong to TextSecondary
         else -> StatusReadingBg to StatusReading
     }
+    val animBg by animateColorAsState(bg, tween(200), label = "statusBg")
+    val animFg by animateColorAsState(fg, tween(200), label = "statusFg")
+
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(bg)
+            .background(animBg)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -576,13 +692,13 @@ fun FigmaStatusChip(status: String, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(fg)
+                .background(animFg)
         )
         Text(
             text = status,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
-            color = fg,
+            color = animFg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -598,14 +714,26 @@ fun FigmaSearchField(
     focusRequester: FocusRequester? = null,
     onFocusChange: ((Boolean) -> Unit)? = null
 ) {
+    var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(23.dp)
+    val borderColor by animateColorAsState(
+        targetValue = if (isFocused) AccentPink.copy(alpha = 0.7f) else GlassStroke,
+        animationSpec = tween(200),
+        label = "searchBorder"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (isFocused) AccentPink else TextSecondary,
+        animationSpec = tween(200),
+        label = "searchIcon"
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(46.dp)
             .clip(shape)
             .background(GlassFill)
-            .border(1.dp, GlassStroke, shape)
+            .border(1.dp, borderColor, shape)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -613,7 +741,7 @@ fun FigmaSearchField(
         Icon(
             painter = painterResource(R.drawable.ic_fw_search),
             contentDescription = null,
-            tint = TextSecondary,
+            tint = iconTint,
             modifier = Modifier.size(18.dp)
         )
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -640,13 +768,10 @@ fun FigmaSearchField(
                     .then(
                         if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
                     )
-                    .then(
-                        if (onFocusChange != null) {
-                            Modifier.onFocusChanged { onFocusChange(it.isFocused) }
-                        } else {
-                            Modifier
-                        }
-                    )
+                    .onFocusChanged { state ->
+                        isFocused = state.isFocused
+                        onFocusChange?.invoke(state.isFocused)
+                    }
             )
         }
     }
@@ -662,10 +787,19 @@ fun GlassGlowBox(
     val shape = RoundedCornerShape(cornerRadius.dp)
     Box(
         modifier = modifier
-            .clip(shape)
+            .then(
+                if (onClick != null) {
+                    Modifier.smoothClickable(
+                        shape = shape,
+                        scaleDown = 0.98f,
+                        onClick = onClick
+                    )
+                } else {
+                    Modifier.clip(shape)
+                }
+            )
             .background(GlassFill)
             .border(1.dp, GlassStroke, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         Box(
             modifier = Modifier

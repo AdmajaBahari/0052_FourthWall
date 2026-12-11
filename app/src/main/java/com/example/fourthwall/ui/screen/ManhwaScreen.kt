@@ -50,6 +50,7 @@ import com.example.fourthwall.ui.component.FigmaSearchField
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.rememberNavbarCollapseState
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassAccentFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -151,10 +152,13 @@ fun ManhwaScreen(
                     Box(
                         modifier = Modifier
                             .height(32.dp)
-                            .clip(shape)
+                            .smoothClickable(
+                                shape = shape,
+                                scaleDown = 0.94f,
+                                onClick = onOpenGenre
+                            )
                             .background(GlassAccentFill)
                             .border(1.dp, GlassStroke, shape)
-                            .clickable(onClick = onOpenGenre)
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -200,9 +204,14 @@ fun ManhwaScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                         contentPadding = PaddingValues(bottom = 176.dp)
                     ) {
-                        items(rows) { rowItems ->
+                        items(
+                            items = rows,
+                            key = { row -> row.first().id }
+                        ) { rowItems ->
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .animateItem(),
                                 horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 rowItems.forEach { manhwa ->
@@ -230,9 +239,12 @@ fun ManhwaScreen(
                     .padding(end = 20.dp, bottom = 96.dp)
                     .size(56.dp)
                     .shadow(12.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(AccentPink)
-                    .clickable(onClick = viewModel::openCreate),
+                    .smoothClickable(
+                        shape = CircleShape,
+                        scaleDown = 0.90f,
+                        onClick = viewModel::openCreate
+                    )
+                    .background(AccentPink),
                 contentAlignment = Alignment.Center
             ) {
                 Text(

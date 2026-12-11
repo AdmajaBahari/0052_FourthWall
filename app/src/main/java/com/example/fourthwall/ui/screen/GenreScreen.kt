@@ -43,6 +43,7 @@ import com.example.fourthwall.ui.component.FigmaSearchField
 import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -108,7 +109,8 @@ fun GenreScreen(
                             genre = genre,
                             isAdmin = isAdmin,
                             onEdit = { viewModel.openEdit(genre) },
-                            onDelete = { viewModel.askDelete(genre) }
+                            onDelete = { viewModel.askDelete(genre) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -122,9 +124,12 @@ fun GenreScreen(
                     .padding(20.dp)
                     .size(56.dp)
                     .shadow(12.dp, CircleShape)
-                    .clip(CircleShape)
-                    .background(AccentPink)
-                    .clickable(onClick = viewModel::openCreate),
+                    .smoothClickable(
+                        shape = CircleShape,
+                        scaleDown = 0.90f,
+                        onClick = viewModel::openCreate
+                    )
+                    .background(AccentPink),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -210,10 +215,11 @@ private fun GenreFigmaCard(
     genre: Genre,
     isAdmin: Boolean,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val canDelete = genre.jumlahManhwa == 0
-    GlassGlowBox(cornerRadius = 20, modifier = Modifier.fillMaxWidth()) {
+    GlassGlowBox(cornerRadius = 20, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

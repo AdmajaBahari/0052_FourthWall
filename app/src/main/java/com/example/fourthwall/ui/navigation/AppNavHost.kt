@@ -1,5 +1,17 @@
 package com.example.fourthwall.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -58,6 +70,16 @@ fun AppNavHost(
         currentRoute == Routes.SETTINGS -> MainTab.SETTINGS
         else -> null
     }
+    var lastBottomTab by remember { mutableStateOf(MainTab.HOME) }
+    if (activeBottomTab != null) {
+        lastBottomTab = activeBottomTab
+    }
+
+    fun isMainTabRoute(route: String?): Boolean =
+        route == Routes.HOME ||
+            route?.startsWith("explore") == true ||
+            route?.startsWith("library") == true ||
+            route == Routes.SETTINGS
 
     fun navigateMainTab(targetRoute: String) {
         navController.navigate(targetRoute) {
@@ -72,6 +94,46 @@ fun AppNavHost(
         NavHost(
             navController = navController,
             startDestination = Routes.SPLASH,
+            enterTransition = {
+                val fromMain = isMainTabRoute(initialState.destination.route)
+                val toMain = isMainTabRoute(targetState.destination.route)
+                if (fromMain && toMain) {
+                    fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                        scaleIn(
+                            initialScale = 0.985f,
+                            animationSpec = tween(220, easing = FastOutSlowInEasing)
+                        )
+                } else {
+                    slideInHorizontally(
+                        initialOffsetX = { it / 6 },
+                        animationSpec = tween(260, easing = FastOutSlowInEasing)
+                    ) + fadeIn(tween(240, easing = FastOutSlowInEasing))
+                }
+            },
+            exitTransition = {
+                val fromMain = isMainTabRoute(initialState.destination.route)
+                val toMain = isMainTabRoute(targetState.destination.route)
+                if (fromMain && toMain) {
+                    fadeOut(tween(160, easing = FastOutSlowInEasing))
+                } else {
+                    slideOutHorizontally(
+                        targetOffsetX = { -it / 12 },
+                        animationSpec = tween(220, easing = FastOutSlowInEasing)
+                    ) + fadeOut(tween(190, easing = FastOutSlowInEasing))
+                }
+            },
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -it / 12 },
+                    animationSpec = tween(240, easing = FastOutSlowInEasing)
+                ) + fadeIn(tween(220, easing = FastOutSlowInEasing))
+            },
+            popExitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { it / 6 },
+                    animationSpec = tween(230, easing = FastOutSlowInEasing)
+                ) + fadeOut(tween(200, easing = FastOutSlowInEasing))
+            },
             modifier = Modifier.fillMaxSize()
         ) {
             composable(Routes.SPLASH) {
@@ -279,9 +341,25 @@ fun AppNavHost(
             }
         }
 
-        if (activeBottomTab != null && session is SessionState.LoggedIn) {
+        AnimatedVisibility(
+            visible = activeBottomTab != null && session is SessionState.LoggedIn,
+            enter = slideInVertically(
+                initialOffsetY = { it },
+                animationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            ) + fadeIn(tween(200)),
+            exit = slideOutVertically(
+                targetOffsetY = { it },
+                animationSpec = tween(180, easing = FastOutSlowInEasing)
+            ) + fadeOut(tween(150)),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+        ) {
             GlassBottomBar(
-                selectedTab = activeBottomTab,
+                selectedTab = activeBottomTab ?: lastBottomTab,
                 onSelectTab = { tab ->
                     when (tab) {
                         MainTab.HOME -> navController.navigate(Routes.HOME) {
@@ -294,10 +372,7 @@ fun AppNavHost(
                         MainTab.LIBRARY -> navigateMainTab(Routes.library(tab = 0))
                         MainTab.SETTINGS -> navigateMainTab(Routes.SETTINGS)
                     }
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                }
             )
         }
 

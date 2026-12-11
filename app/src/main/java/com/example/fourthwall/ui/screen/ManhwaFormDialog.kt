@@ -3,6 +3,11 @@ package com.example.fourthwall.ui.screen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +36,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +58,7 @@ import com.example.fourthwall.ui.component.FigmaFilterChip
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
 import com.example.fourthwall.ui.component.fourthWallBackground
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassFillStrong
@@ -70,6 +81,8 @@ fun ManhwaFormDialog(
     ) { uri ->
         if (uri != null) viewModel.onCoverPick(uri)
     }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
 
     Dialog(
         onDismissRequest = viewModel::closeForm,
@@ -78,16 +91,27 @@ fun ManhwaFormDialog(
             decorFitsSystemWindows = false
         )
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .fourthWallBackground()
-                .statusBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            AnimatedVisibility(
+                visible = visible,
+                enter = slideInVertically(
+                    initialOffsetY = { it / 10 },
+                    animationSpec = tween(250, easing = FastOutSlowInEasing)
+                ) + fadeIn(tween(220))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
             ScreenHeader(
                 title = if (form.id == null) "TAMBAH MANHWA" else "UBAH MANHWA",
                 onBack = viewModel::closeForm
@@ -236,10 +260,13 @@ fun ManhwaFormDialog(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
-                                .clip(ghostShape)
+                                .smoothClickable(
+                                    shape = ghostShape,
+                                    scaleDown = 0.95f,
+                                    onClick = viewModel::closeForm
+                                )
                                 .background(GlassFillStrong)
-                                .border(1.dp, GlassStroke, ghostShape)
-                                .clickable(onClick = viewModel::closeForm),
+                                .border(1.dp, GlassStroke, ghostShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -254,9 +281,13 @@ fun ManhwaFormDialog(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(AccentPink)
-                                .clickable(enabled = !isSaving, onClick = viewModel::save),
+                                .smoothClickable(
+                                    shape = RoundedCornerShape(24.dp),
+                                    enabled = !isSaving,
+                                    scaleDown = 0.95f,
+                                    onClick = viewModel::save
+                                )
+                                .background(AccentPink),
                             contentAlignment = Alignment.Center
                         ) {
                             if (isSaving) {
@@ -275,6 +306,8 @@ fun ManhwaFormDialog(
                             }
                         }
                     }
+                }
+            }
                 }
             }
         }

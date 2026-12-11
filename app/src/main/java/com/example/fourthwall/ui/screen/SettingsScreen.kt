@@ -41,6 +41,7 @@ import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.GlassTextField
 import com.example.fourthwall.ui.component.LogoutConfirmDialog
 import com.example.fourthwall.ui.component.rememberNavbarCollapseState
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.OnAccent
@@ -132,17 +133,19 @@ fun SettingsScreen(
                     imeAction = ImeAction.Done
                 )
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(AccentPink)
-                        .clickable(enabled = !state.isSavingName) {
-                            viewModel.updateName(displayName, onNamaUpdated)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .smoothClickable(
+                                shape = RoundedCornerShape(24.dp),
+                                enabled = !state.isSavingName,
+                                scaleDown = 0.96f,
+                                onClick = { viewModel.updateName(displayName, onNamaUpdated) }
+                            )
+                            .background(AccentPink),
+                        contentAlignment = Alignment.Center
+                    ) {
                     if (state.isSavingName) {
                         CircularProgressIndicator(
                             color = OnAccent,
@@ -218,17 +221,25 @@ fun SettingsScreen(
                     isPassword = true
                 )
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(AccentPink)
-                        .clickable(enabled = !state.isSavingPassword) {
-                            viewModel.updatePassword(oldPassword, newPassword, confirmPassword)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .smoothClickable(
+                                shape = RoundedCornerShape(24.dp),
+                                enabled = !state.isSavingPassword,
+                                scaleDown = 0.96f,
+                                onClick = {
+                                    viewModel.updatePassword(
+                                        oldPassword,
+                                        newPassword,
+                                        confirmPassword
+                                    )
+                                }
+                            )
+                            .background(AccentPink),
+                        contentAlignment = Alignment.Center
+                    ) {
                     if (state.isSavingPassword) {
                         CircularProgressIndicator(
                             color = OnAccent,
@@ -247,17 +258,20 @@ fun SettingsScreen(
             }
         }
 
-        val dangerShape = RoundedCornerShape(24.dp)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(dangerShape)
-                .background(StatusDroppedBg)
-                .border(1.dp, StatusDropped, dangerShape)
-                .clickable { showLogoutConfirm = true },
-            contentAlignment = Alignment.Center
-        ) {
+                val dangerShape = RoundedCornerShape(24.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .smoothClickable(
+                            shape = dangerShape,
+                            scaleDown = 0.96f,
+                            onClick = { showLogoutConfirm = true }
+                        )
+                        .background(StatusDroppedBg)
+                        .border(1.dp, StatusDropped, dangerShape),
+                    contentAlignment = Alignment.Center
+                ) {
                 Text(
                     text = "Keluar Akun",
                     fontSize = 14.sp,

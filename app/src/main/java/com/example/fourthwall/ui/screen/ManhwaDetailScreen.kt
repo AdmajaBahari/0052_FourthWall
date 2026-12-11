@@ -59,6 +59,7 @@ import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.GlassAccentFill
@@ -434,10 +435,9 @@ private fun AdminDetailActions(
             modifier = Modifier
                 .weight(1f)
                 .height(44.dp)
-                .clip(pillShape)
+                .smoothClickable(shape = pillShape, scaleDown = 0.95f, onClick = onEdit)
                 .background(GlassFillStrong)
-                .border(1.dp, GlassStroke, pillShape)
-                .clickable(onClick = onEdit),
+                .border(1.dp, GlassStroke, pillShape),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
         ) {
@@ -459,10 +459,9 @@ private fun AdminDetailActions(
             modifier = Modifier
                 .weight(1f)
                 .height(44.dp)
-                .clip(pillShape)
+                .smoothClickable(shape = pillShape, scaleDown = 0.95f, onClick = onDelete)
                 .background(StatusDroppedBg)
-                .border(1.dp, StatusDropped, pillShape)
-                .clickable(onClick = onDelete),
+                .border(1.dp, StatusDropped, pillShape),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
         ) {
@@ -611,9 +610,12 @@ private fun ProgresSayaCard(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(AccentPink)
-                        .clickable(onClick = onOpenProgres),
+                        .smoothClickable(
+                            shape = RoundedCornerShape(24.dp),
+                            scaleDown = 0.95f,
+                            onClick = onOpenProgres
+                        )
+                        .background(AccentPink),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -629,10 +631,13 @@ private fun ProgresSayaCard(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .clip(ghostShape)
+                        .smoothClickable(
+                            shape = ghostShape,
+                            scaleDown = 0.95f,
+                            onClick = onKoleksiClick
+                        )
                         .background(GlassFillStrong)
-                        .border(1.dp, GlassStroke, ghostShape)
-                        .clickable(onClick = onKoleksiClick),
+                        .border(1.dp, GlassStroke, ghostShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -672,9 +677,12 @@ private fun CatatanPribadiCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .smoothClickable(
+                            shape = RoundedCornerShape(14.dp),
+                            scaleDown = 0.98f,
+                            onClick = { onEditNote(catatan) }
+                        )
                         .background(GlassFill)
-                        .clickable { onEditNote(catatan) }
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -720,7 +728,11 @@ private fun CatatanPribadiCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .smoothClickable(
+                        shape = RoundedCornerShape(14.dp),
+                        scaleDown = 0.96f,
+                        onClick = onAddNote
+                    )
                     .background(AccentPink.copy(alpha = 0.10f))
                     .drawBehind {
                         drawRoundRect(
@@ -728,8 +740,7 @@ private fun CatatanPribadiCard(
                             cornerRadius = CornerRadius(14.dp.toPx()),
                             style = dashedStroke
                         )
-                    }
-                    .clickable(onClick = onAddNote),
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Text(

@@ -39,10 +39,9 @@ fun ScreenHeader(title: String, onBack: () -> Unit) {
             modifier = Modifier
                 .width(88.dp)
                 .height(40.dp)
-                .clip(pillShape)
+                .smoothClickable(shape = pillShape, scaleDown = 0.94f, onClick = onBack)
                 .background(GlassFill)
-                .border(1.dp, GlassStroke, pillShape)
-                .clickable(onClick = onBack),
+                .border(1.dp, GlassStroke, pillShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(

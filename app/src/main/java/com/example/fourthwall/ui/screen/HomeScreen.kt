@@ -1,5 +1,10 @@
 package com.example.fourthwall.ui.screen
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -63,6 +69,8 @@ import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.rememberNavbarCollapseState
+import com.example.fourthwall.ui.component.smoothClickable
+import kotlin.math.absoluteValue
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.GlassAccentFill
@@ -244,7 +252,16 @@ private fun ReadingCarousel(
             val progres = reading[page % total]
             HeroReadingCard(
                 progres = progres,
-                onContinue = { onContinue(progres.manhwaId) }
+                onContinue = { onContinue(progres.manhwaId) },
+                modifier = Modifier.graphicsLayer {
+                    val pageOffset = (
+                        (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                        ).absoluteValue.coerceIn(0f, 1f)
+                    val scale = 1f - (0.045f * pageOffset)
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = 1f - (0.18f * pageOffset)
+                }
             )
         }
 
@@ -257,12 +274,25 @@ private fun ReadingCarousel(
         ) {
             repeat(dotCount) { index ->
                 val isActive = index == activeDot
+                val dotWidth by animateDpAsState(
+                    targetValue = if (isActive) 18.dp else 6.dp,
+                    animationSpec = spring(
+                        dampingRatio = 0.8f,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "pagerDotWidth"
+                )
+                val dotColor by animateColorAsState(
+                    targetValue = if (isActive) AccentPink else GlassStroke,
+                    animationSpec = tween(220),
+                    label = "pagerDotColor"
+                )
                 Box(
                     modifier = Modifier
                         .height(6.dp)
-                        .width(if (isActive) 18.dp else 6.dp)
+                        .width(dotWidth)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(if (isActive) AccentPink else GlassStroke)
+                        .background(dotColor)
                 )
             }
         }
@@ -272,7 +302,8 @@ private fun ReadingCarousel(
 @Composable
 private fun HeroReadingCard(
     progres: Progres,
-    onContinue: () -> Unit
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val cardShape = RoundedCornerShape(28.dp)
     val heroBrush = Brush.linearGradient(
@@ -280,7 +311,7 @@ private fun HeroReadingCard(
     )
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .width(340.dp)
             .height(176.dp)
             .clip(cardShape)
@@ -321,9 +352,12 @@ private fun HeroReadingCard(
             Row(
                 modifier = Modifier
                     .height(36.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .smoothClickable(
+                        shape = RoundedCornerShape(20.dp),
+                        scaleDown = 0.94f,
+                        onClick = onContinue
+                    )
                     .background(AccentPink)
-                    .clickable(onClick = onContinue)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -394,9 +428,12 @@ private fun EmptyHeroCard(
             Row(
                 modifier = Modifier
                     .height(36.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .smoothClickable(
+                        shape = RoundedCornerShape(20.dp),
+                        scaleDown = 0.94f,
+                        onClick = onExplore
+                    )
                     .background(AccentPink)
-                    .clickable(onClick = onExplore)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -490,10 +527,13 @@ private fun ProgresFolderCard(
                     modifier = Modifier
                         .width(126.dp)
                         .height(34.dp)
-                        .clip(detailShape)
+                        .smoothClickable(
+                            shape = detailShape,
+                            scaleDown = 0.95f,
+                            onClick = onOpenAllProgres
+                        )
                         .background(GlassFillStrong)
-                        .border(1.dp, GlassStroke, detailShape)
-                        .clickable(onClick = onOpenAllProgres),
+                        .border(1.dp, GlassStroke, detailShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -575,10 +615,9 @@ private fun SmallStatBox(
     Column(
         modifier = modifier
             .height(76.dp)
-            .clip(shape)
+            .smoothClickable(shape = shape, scaleDown = 0.95f, onClick = onClick)
             .background(GlassFillStrong)
             .border(1.dp, GlassStroke, shape)
-            .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -634,9 +673,12 @@ private fun AdminOverviewCard(
                     modifier = Modifier
                         .weight(1f)
                         .height(44.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(AccentPink)
-                        .clickable(onClick = onOpenExplore),
+                        .smoothClickable(
+                            shape = RoundedCornerShape(22.dp),
+                            scaleDown = 0.95f,
+                            onClick = onOpenExplore
+                        )
+                        .background(AccentPink),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -651,10 +693,13 @@ private fun AdminOverviewCard(
                     modifier = Modifier
                         .weight(1f)
                         .height(44.dp)
-                        .clip(ghostShape)
+                        .smoothClickable(
+                            shape = ghostShape,
+                            scaleDown = 0.95f,
+                            onClick = onOpenGenre
+                        )
                         .background(GlassFillStrong)
-                        .border(1.dp, GlassStroke, ghostShape)
-                        .clickable(onClick = onOpenGenre),
+                        .border(1.dp, GlassStroke, ghostShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -703,10 +748,13 @@ private fun ManhwaTerbaruSection(
                     val pillShape = RoundedCornerShape(20.dp)
                     Box(
                         modifier = Modifier
-                            .clip(pillShape)
+                            .smoothClickable(
+                                shape = pillShape,
+                                scaleDown = 0.94f,
+                                onClick = onOpenGenre
+                            )
                             .background(GlassAccentFill)
                             .border(1.dp, GlassStroke, pillShape)
-                            .clickable(onClick = onOpenGenre)
                             .padding(horizontal = 12.dp, vertical = 7.dp)
                     ) {
                         Text(
@@ -720,10 +768,13 @@ private fun ManhwaTerbaruSection(
                 val pillShape = RoundedCornerShape(20.dp)
                 Box(
                     modifier = Modifier
-                        .clip(pillShape)
+                        .smoothClickable(
+                            shape = pillShape,
+                            scaleDown = 0.94f,
+                            onClick = onLihatSemua
+                        )
                         .background(GlassFillStrong)
                         .border(1.dp, GlassStroke, pillShape)
-                        .clickable(onClick = onLihatSemua)
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
                     Text(

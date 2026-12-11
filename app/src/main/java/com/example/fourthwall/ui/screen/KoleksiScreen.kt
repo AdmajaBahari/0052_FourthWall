@@ -50,6 +50,7 @@ import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -115,7 +116,8 @@ fun KoleksiTabContent(
                             koleksi = koleksi,
                             onClick = { onOpenDetail(koleksi.id) },
                             onEdit = { viewModel.openEdit(koleksi) },
-                            onDelete = { viewModel.askDelete(koleksi) }
+                            onDelete = { viewModel.askDelete(koleksi) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -128,9 +130,12 @@ fun KoleksiTabContent(
                 .padding(bottom = 96.dp)
                 .size(56.dp)
                 .shadow(12.dp, CircleShape)
-                .clip(CircleShape)
-                .background(AccentPink)
-                .clickable(onClick = viewModel::openCreate),
+                .smoothClickable(
+                    shape = CircleShape,
+                    scaleDown = 0.90f,
+                    onClick = viewModel::openCreate
+                )
+                .background(AccentPink),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -186,12 +191,13 @@ private fun KoleksiFigmaCard(
     koleksi: Koleksi,
     onClick: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     GlassGlowBox(
         cornerRadius = 24,
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
@@ -404,7 +410,8 @@ fun KoleksiDetailScreen(
                                 KoleksiManhwaRow(
                                     manhwa = manhwa,
                                     onOpen = { onOpenManhwaDetail(manhwa.id) },
-                                    onRemove = { viewModel.askRemoveManhwa(manhwa) }
+                                    onRemove = { viewModel.askRemoveManhwa(manhwa) },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -419,9 +426,12 @@ fun KoleksiDetailScreen(
                 .padding(20.dp)
                 .size(56.dp)
                 .shadow(12.dp, CircleShape)
-                .clip(CircleShape)
-                .background(AccentPink)
-                .clickable(onClick = viewModel::openAddPicker),
+                .smoothClickable(
+                    shape = CircleShape,
+                    scaleDown = 0.90f,
+                    onClick = viewModel::openAddPicker
+                )
+                .background(AccentPink),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -530,12 +540,13 @@ fun KoleksiDetailScreen(
 private fun KoleksiManhwaRow(
     manhwa: Manhwa,
     onOpen: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     GlassGlowBox(
         cornerRadius = 20,
         onClick = onOpen,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier

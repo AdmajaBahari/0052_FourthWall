@@ -45,6 +45,7 @@ import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.ScreenHeader
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.GlassAccentFill
@@ -224,10 +225,13 @@ private fun ProgresFormCard(state: ProgresDetailState, viewModel: ProgresDetailV
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(stepShape)
+                            .smoothClickable(
+                                shape = stepShape,
+                                scaleDown = 0.92f,
+                                onClick = { viewModel.step(-1) }
+                            )
                             .background(GlassFillStrong)
-                            .border(1.dp, GlassStroke, stepShape)
-                            .clickable { viewModel.step(-1) },
+                            .border(1.dp, GlassStroke, stepShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("−", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -252,10 +256,13 @@ private fun ProgresFormCard(state: ProgresDetailState, viewModel: ProgresDetailV
                     Box(
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(stepShape)
+                            .smoothClickable(
+                                shape = stepShape,
+                                scaleDown = 0.92f,
+                                onClick = { viewModel.step(1) }
+                            )
                             .background(GlassFillStrong)
-                            .border(1.dp, GlassStroke, stepShape)
-                            .clickable { viewModel.step(1) },
+                            .border(1.dp, GlassStroke, stepShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("+", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -283,9 +290,13 @@ private fun ProgresFormCard(state: ProgresDetailState, viewModel: ProgresDetailV
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(AccentPink)
-                    .clickable(enabled = !state.isSaving, onClick = viewModel::save),
+                    .smoothClickable(
+                        shape = RoundedCornerShape(24.dp),
+                        enabled = !state.isSaving,
+                        scaleDown = 0.96f,
+                        onClick = viewModel::save
+                    )
+                    .background(AccentPink),
                 contentAlignment = Alignment.Center
             ) {
                 if (state.isSaving) {
@@ -310,10 +321,14 @@ private fun ProgresFormCard(state: ProgresDetailState, viewModel: ProgresDetailV
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
-                        .clip(dangerShape)
+                        .smoothClickable(
+                            shape = dangerShape,
+                            enabled = !state.isSaving,
+                            scaleDown = 0.96f,
+                            onClick = viewModel::askDelete
+                        )
                         .background(StatusDroppedBg)
-                        .border(1.dp, StatusDropped, dangerShape)
-                        .clickable(enabled = !state.isSaving, onClick = viewModel::askDelete),
+                        .border(1.dp, StatusDropped, dangerShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

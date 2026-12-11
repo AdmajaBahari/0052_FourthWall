@@ -55,6 +55,7 @@ import com.example.fourthwall.data.model.Manhwa
 import com.example.fourthwall.ui.component.CoverImage
 import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
+import com.example.fourthwall.ui.component.smoothClickable
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -121,7 +122,8 @@ fun CatatanTabContent(
                             catatan = catatan,
                             coverPath = coverByManhwaId[catatan.manhwaId],
                             onEdit = { viewModel.openEdit(catatan) },
-                            onDelete = { viewModel.askDelete(catatan) }
+                            onDelete = { viewModel.askDelete(catatan) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -135,9 +137,12 @@ fun CatatanTabContent(
                 .padding(bottom = 96.dp)
                 .size(56.dp)
                 .shadow(12.dp, CircleShape)
-                .clip(CircleShape)
-                .background(AccentPink)
-                .clickable(onClick = viewModel::openCreate),
+                .smoothClickable(
+                    shape = CircleShape,
+                    scaleDown = 0.90f,
+                    onClick = viewModel::openCreate
+                )
+                .background(AccentPink),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -195,12 +200,13 @@ private fun CatatanFigmaCard(
     catatan: Catatan,
     coverPath: String?,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     GlassGlowBox(
         cornerRadius = 24,
         onClick = onEdit,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
