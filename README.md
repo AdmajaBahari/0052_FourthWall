@@ -47,7 +47,7 @@ FourthWall membantu pembaca manhwa mencatat sampai chapter berapa mereka membaca
 ## Cara Menjalankan
 
 1. Jalankan MySQL di Laragon (port 3307).
-2. Impor `backend/database/schema.sql`.
+2. Impor `backend/database/schema.sql`, lalu `backend/database/migrations/002_kolom_srs.sql`.
 3. Salin `backend/.env.example` menjadi `backend/.env`, lalu isi kedua JWT secret.
 4. Di folder `backend`:
 

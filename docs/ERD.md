@@ -10,6 +10,8 @@ erDiagram
         varchar email UK
         varchar password_hash
         enum role "admin | user"
+        int streak_saat_ini
+        date tanggal_aktif_terakhir
     }
     GENRES {
         int id PK
@@ -22,6 +24,8 @@ erDiagram
         varchar author
         text sinopsis
         varchar cover_path
+        int chapter_terbaru
+        enum status_terbit "Ongoing | Tamat"
     }
     PROGRES_BACA {
         int id PK
