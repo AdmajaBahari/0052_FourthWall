@@ -171,17 +171,6 @@ fun FloatingNavbar(
                                 showProfileDialog = true
                             }
                         )
-                        if (userRole == "admin" && onOpenGenre != null) {
-                            PopoverMenuItem(
-                                iconRes = R.drawable.ic_fw_folder,
-                                label = "Kelola Genre",
-                                tint = TextPrimary,
-                                onClick = {
-                                    menuExpanded = false
-                                    onOpenGenre()
-                                }
-                            )
-                        }
                         PopoverMenuItem(
                             iconRes = R.drawable.ic_fw_sliders,
                             label = "Pengaturan",
