@@ -7,18 +7,20 @@ object Routes {
     const val HOME = "home"
     const val GENRE = "genre"
 
-    const val MANHWA = "manhwa"
+    const val EXPLORE = "explore?focusSearch={focusSearch}"
+    fun explore(focusSearch: Boolean = false) = "explore?focusSearch=$focusSearch"
+
+    const val LIBRARY = "library?tab={tab}&status={status}"
+    fun library(tab: Int = 0, status: String? = null): String {
+        val base = "library?tab=$tab"
+        return if (status == null) base else "$base&status=$status"
+    }
+
+    const val SETTINGS = "settings"
 
     const val MANHWA_DETAIL = "manhwa/{id}"
     fun manhwaDetail(id: Int) = "manhwa/$id"
 
-    // status opsional: filter awal daftar progres (Reading atau Completed dari Home).
-    const val PROGRES = "progres?status={status}"
-    fun progres(status: String? = null) =
-        if (status == null) "progres" else "progres?status=$status"
-
     const val PROGRES_DETAIL = "progres/manhwa/{manhwaId}"
     fun progresDetail(manhwaId: Int) = "progres/manhwa/$manhwaId"
-
-    const val CATATAN = "catatan"
 }

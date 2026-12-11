@@ -1,27 +1,36 @@
 package com.example.fourthwall.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.fourthwall.ui.screen.CatatanScreen
+import com.example.fourthwall.ui.component.GlassBottomBar
+import com.example.fourthwall.ui.component.MainTab
 import com.example.fourthwall.ui.screen.GenreScreen
 import com.example.fourthwall.ui.screen.HomeScreen
+import com.example.fourthwall.ui.screen.LibraryScreen
 import com.example.fourthwall.ui.screen.LoginScreen
 import com.example.fourthwall.ui.screen.ManhwaDetailScreen
 import com.example.fourthwall.ui.screen.ManhwaScreen
 import com.example.fourthwall.ui.screen.ProgresDetailScreen
-import com.example.fourthwall.ui.screen.ProgresScreen
 import com.example.fourthwall.ui.screen.RegisterScreen
+import com.example.fourthwall.ui.screen.SettingsScreen
 import com.example.fourthwall.ui.screen.SplashScreen
 import com.example.fourthwall.viewmodel.SessionState
 import com.example.fourthwall.viewmodel.SessionViewModel
@@ -33,124 +42,219 @@ fun AppNavHost(
     sessionViewModel: SessionViewModel = viewModel()
 ) {
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
 
-    NavHost(
-        navController = navController,
-        startDestination = Routes.SPLASH,
-        modifier = modifier
-    ) {
-        composable(Routes.SPLASH) {
-            SplashScreen(
-                errorMessage = (session as? SessionState.Failed)?.message,
-                onRetry = sessionViewModel::retry,
-                onLogout = sessionViewModel::logout
-            )
+    val activeBottomTab: MainTab? = when {
+        currentRoute == Routes.HOME -> MainTab.HOME
+        currentRoute?.startsWith("explore") == true -> MainTab.EXPLORE
+        currentRoute?.startsWith("library") == true -> MainTab.LIBRARY
+        currentRoute == Routes.SETTINGS -> MainTab.SETTINGS
+        else -> null
+    }
+
+    fun navigateMainTab(targetRoute: String) {
+        navController.navigate(targetRoute) {
+            popUpTo(Routes.HOME) {
+                saveState = false
+            }
+            launchSingleTop = true
         }
-        composable(Routes.LOGIN) {
-            LoginScreen(
-                // Perpindahan halaman diatur oleh status sesi di bawah.
-                onLoginSuccess = {},
-                onNavigateToRegister = { navController.navigate(Routes.REGISTER) }
-            )
-        }
-        composable(Routes.REGISTER) {
-            RegisterScreen(
-                onBackToLogin = { navController.popBackStack() }
-            )
-        }
-        composable(Routes.HOME) {
-            val user = session as? SessionState.LoggedIn
-            if (user != null) {
-                HomeScreen(
-                    nama = user.nama,
-                    role = user.role,
-                    onOpenManhwa = { navController.navigate(Routes.MANHWA) },
-                    onOpenGenre = { navController.navigate(Routes.GENRE) },
-                    onOpenProgres = { status ->
-                        navController.navigate(Routes.progres(status)) { launchSingleTop = true }
-                    },
-                    onOpenProgresDetail = { manhwaId ->
-                        navController.navigate(Routes.progresDetail(manhwaId)) {
-                            launchSingleTop = true
-                        }
-                    },
-                    onOpenCatatan = {
-                        navController.navigate(Routes.CATATAN) { launchSingleTop = true }
-                    },
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        NavHost(
+            navController = navController,
+            startDestination = Routes.SPLASH,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            composable(Routes.SPLASH) {
+                SplashScreen(
+                    errorMessage = (session as? SessionState.Failed)?.message,
+                    onRetry = sessionViewModel::retry,
                     onLogout = sessionViewModel::logout
                 )
             }
-        }
-        composable(Routes.GENRE) {
-            val user = session as? SessionState.LoggedIn
-            if (user != null) {
-                GenreScreen(
-                    isAdmin = user.role == "admin",
+            composable(Routes.LOGIN) {
+                LoginScreen(
+                    onLoginSuccess = {},
+                    onNavigateToRegister = { navController.navigate(Routes.REGISTER) }
+                )
+            }
+            composable(Routes.REGISTER) {
+                RegisterScreen(
+                    onBackToLogin = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.HOME) {
+                val user = session as? SessionState.LoggedIn
+                if (user != null) {
+                    HomeScreen(
+                        nama = user.nama,
+                        role = user.role,
+                        onOpenExplore = { focusSearch ->
+                            navigateMainTab(Routes.explore(focusSearch))
+                        },
+                        onOpenGenre = {
+                            navController.navigate(Routes.GENRE) { launchSingleTop = true }
+                        },
+                        onOpenProgres = { status ->
+                            navigateMainTab(Routes.library(tab = 0, status = status))
+                        },
+                        onOpenProgresDetail = { manhwaId ->
+                            navController.navigate(Routes.progresDetail(manhwaId)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenCatatan = {
+                            navigateMainTab(Routes.library(tab = 1))
+                        },
+                        onOpenManhwaDetail = { id ->
+                            navController.navigate(Routes.manhwaDetail(id)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenSettings = {
+                            navigateMainTab(Routes.SETTINGS)
+                        },
+                        onLogout = sessionViewModel::logout
+                    )
+                }
+            }
+            composable(
+                route = Routes.EXPLORE,
+                arguments = listOf(
+                    navArgument("focusSearch") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    }
+                )
+            ) { entry ->
+                val user = session as? SessionState.LoggedIn
+                if (user != null) {
+                    ManhwaScreen(
+                        nama = user.nama,
+                        role = user.role,
+                        focusSearchOnStart = entry.arguments?.getBoolean("focusSearch") ?: false,
+                        onOpenDetail = { id ->
+                            navController.navigate(Routes.manhwaDetail(id)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenGenre = {
+                            navController.navigate(Routes.GENRE) { launchSingleTop = true }
+                        },
+                        onOpenSettings = { navigateMainTab(Routes.SETTINGS) },
+                        onLogout = sessionViewModel::logout
+                    )
+                }
+            }
+            composable(
+                route = Routes.LIBRARY,
+                arguments = listOf(
+                    navArgument("tab") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    },
+                    navArgument("status") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { entry ->
+                val user = session as? SessionState.LoggedIn
+                if (user != null) {
+                    LibraryScreen(
+                        nama = user.nama,
+                        role = user.role,
+                        initialTab = entry.arguments?.getInt("tab") ?: 0,
+                        initialStatus = entry.arguments?.getString("status"),
+                        onOpenProgresDetail = { manhwaId ->
+                            navController.navigate(Routes.progresDetail(manhwaId)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onOpenExplore = { navigateMainTab(Routes.explore(false)) },
+                        onOpenGenre = {
+                            navController.navigate(Routes.GENRE) { launchSingleTop = true }
+                        },
+                        onOpenSettings = { navigateMainTab(Routes.SETTINGS) },
+                        onLogout = sessionViewModel::logout
+                    )
+                }
+            }
+            composable(Routes.SETTINGS) {
+                val user = session as? SessionState.LoggedIn
+                if (user != null) {
+                    SettingsScreen(
+                        nama = user.nama,
+                        role = user.role,
+                        onOpenExploreSearch = { navigateMainTab(Routes.explore(true)) },
+                        onOpenGenre = {
+                            navController.navigate(Routes.GENRE) { launchSingleTop = true }
+                        },
+                        onLogout = sessionViewModel::logout
+                    )
+                }
+            }
+            composable(Routes.GENRE) {
+                val user = session as? SessionState.LoggedIn
+                if (user != null) {
+                    GenreScreen(
+                        isAdmin = user.role == "admin",
+                        onBack = dropUnlessResumed { navController.popBackStack() }
+                    )
+                }
+            }
+            composable(
+                route = Routes.MANHWA_DETAIL,
+                arguments = listOf(navArgument("id") { type = NavType.IntType })
+            ) { entry ->
+                val user = session as? SessionState.LoggedIn
+                if (user != null) {
+                    ManhwaDetailScreen(
+                        manhwaId = entry.arguments?.getInt("id") ?: 0,
+                        isAdmin = user.role == "admin",
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onOpenProgres = { manhwaId ->
+                            navController.navigate(Routes.progresDetail(manhwaId)) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
+            }
+            composable(
+                route = Routes.PROGRES_DETAIL,
+                arguments = listOf(navArgument("manhwaId") { type = NavType.IntType })
+            ) { entry ->
+                ProgresDetailScreen(
+                    manhwaId = entry.arguments?.getInt("manhwaId") ?: 0,
                     onBack = dropUnlessResumed { navController.popBackStack() }
                 )
             }
         }
-        composable(Routes.MANHWA) {
-            val user = session as? SessionState.LoggedIn
-            if (user != null) {
-                ManhwaScreen(
-                    isAdmin = user.role == "admin",
-                    onBack = dropUnlessResumed { navController.popBackStack() },
-                    onOpenDetail = { id ->
-                        navController.navigate(Routes.manhwaDetail(id)) { launchSingleTop = true }
-                    }
-                )
-            }
-        }
-        composable(
-            route = Routes.MANHWA_DETAIL,
-            arguments = listOf(navArgument("id") { type = NavType.IntType })
-        ) { entry ->
-            val user = session as? SessionState.LoggedIn
-            if (user != null) {
-                ManhwaDetailScreen(
-                    manhwaId = entry.arguments?.getInt("id") ?: 0,
-                    isAdmin = user.role == "admin",
-                    onBack = dropUnlessResumed { navController.popBackStack() },
-                    onOpenProgres = { manhwaId ->
-                        navController.navigate(Routes.progresDetail(manhwaId)) {
+
+        if (activeBottomTab != null && session is SessionState.LoggedIn) {
+            GlassBottomBar(
+                selectedTab = activeBottomTab,
+                onSelectTab = { tab ->
+                    when (tab) {
+                        MainTab.HOME -> navController.navigate(Routes.HOME) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                inclusive = false
+                            }
                             launchSingleTop = true
                         }
+                        MainTab.EXPLORE -> navigateMainTab(Routes.explore(false))
+                        MainTab.LIBRARY -> navigateMainTab(Routes.library(tab = 0))
+                        MainTab.SETTINGS -> navigateMainTab(Routes.SETTINGS)
                     }
-                )
-            }
-        }
-        composable(
-            route = Routes.PROGRES,
-            arguments = listOf(
-                navArgument("status") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                }
-            )
-        ) {
-            ProgresScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() },
-                onOpenDetail = { manhwaId ->
-                    navController.navigate(Routes.progresDetail(manhwaId)) {
-                        launchSingleTop = true
-                    }
-                }
-            )
-        }
-        composable(
-            route = Routes.PROGRES_DETAIL,
-            arguments = listOf(navArgument("manhwaId") { type = NavType.IntType })
-        ) { entry ->
-            ProgresDetailScreen(
-                manhwaId = entry.arguments?.getInt("manhwaId") ?: 0,
-                onBack = dropUnlessResumed { navController.popBackStack() }
-            )
-        }
-        composable(Routes.CATATAN) {
-            CatatanScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
             )
         }
     }
@@ -161,7 +265,6 @@ fun AppNavHost(
                 current == Routes.LOGIN ||
                 current == Routes.REGISTER
         val target = when (session) {
-            // Jangan tarik pengguna ke Home kalau sedang di halaman lain.
             is SessionState.LoggedIn -> if (onEntryPage) Routes.HOME else null
             is SessionState.LoggedOut ->
                 if (current == Routes.REGISTER) null else Routes.LOGIN

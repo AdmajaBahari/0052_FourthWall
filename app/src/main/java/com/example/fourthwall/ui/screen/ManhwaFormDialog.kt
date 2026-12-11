@@ -3,40 +3,58 @@ package com.example.fourthwall.ui.screen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.fourthwall.R
 import com.example.fourthwall.data.model.Genre
 import com.example.fourthwall.ui.component.CoverImage
+import com.example.fourthwall.ui.component.FigmaFilterChip
+import com.example.fourthwall.ui.component.GlassGlowBox
+import com.example.fourthwall.ui.component.ScreenHeader
+import com.example.fourthwall.ui.component.fourthWallBackground
+import com.example.fourthwall.ui.theme.AccentPink
+import com.example.fourthwall.ui.theme.GlassFill
+import com.example.fourthwall.ui.theme.GlassFillStrong
+import com.example.fourthwall.ui.theme.GlassStroke
+import com.example.fourthwall.ui.theme.OnAccent
+import com.example.fourthwall.ui.theme.TextPrimary
+import com.example.fourthwall.ui.theme.TextSecondary
 import com.example.fourthwall.viewmodel.ManhwaForm
 import com.example.fourthwall.viewmodel.ManhwaViewModel
 
@@ -47,130 +65,253 @@ fun ManhwaFormDialog(
     isSaving: Boolean,
     viewModel: ManhwaViewModel
 ) {
-    var genreMenuOpen by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) viewModel.onCoverPick(uri)
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = viewModel::closeForm,
-        title = { Text(if (form.id == null) "Tambah Manhwa" else "Ubah Manhwa") },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .fourthWallBackground()
+                .statusBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ScreenHeader(
+                title = if (form.id == null) "TAMBAH MANHWA" else "UBAH MANHWA",
+                onBack = viewModel::closeForm
+            )
+
+            GlassGlowBox(cornerRadius = 22, modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    CoverImage(
-                        coverPath = form.coverPath,
-                        uri = form.coverUri,
+                    val coverShape = RoundedCornerShape(16.dp)
+                    Row(
                         modifier = Modifier
-                            .width(72.dp)
-                            .height(104.dp)
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            picker.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            .fillMaxWidth()
+                            .height(133.dp)
+                            .clip(coverShape)
+                            .background(GlassFill)
+                            .border(1.dp, GlassStroke, coverShape)
+                            .clickable {
+                                picker.launch(
+                                    PickVisualMediaRequest(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                    )
+                                )
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (form.coverUri != null || !form.coverPath.isNullOrBlank()) {
+                            CoverImage(
+                                coverPath = form.coverPath,
+                                uri = form.coverUri,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .width(76.dp)
+                                    .height(108.dp)
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_fw_image),
+                                contentDescription = null,
+                                tint = AccentPink,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
-                    ) {
-                        Text("Pilih cover")
-                    }
-                }
-
-                FormField("Judul", form.judul, form.judulError, viewModel::onJudulChange)
-                FormField("Author", form.author, form.authorError, viewModel::onAuthorChange)
-                FormField(
-                    label = "Sinopsis",
-                    value = form.sinopsis,
-                    error = form.sinopsisError,
-                    onChange = viewModel::onSinopsisChange,
-                    singleLine = false
-                )
-
-                Box {
-                    OutlinedButton(
-                        onClick = { genreMenuOpen = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(genres.firstOrNull { it.id == form.genreId }?.nama ?: "Pilih genre")
-                        Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                    }
-                    DropdownMenu(
-                        expanded = genreMenuOpen,
-                        onDismissRequest = { genreMenuOpen = false }
-                    ) {
-                        genres.forEach { genre ->
-                            DropdownMenuItem(
-                                text = { Text(genre.nama) },
-                                onClick = {
-                                    viewModel.onGenreChange(genre.id)
-                                    genreMenuOpen = false
-                                }
-                            )
-                        }
-                    }
-                }
-                form.genreError?.let {
-                    Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
-                }
-
-                FormField(
-                    label = "Chapter terbaru",
-                    value = form.chapterTerbaru,
-                    error = form.chapterError,
-                    onChange = viewModel::onChapterChange,
-                    keyboardType = KeyboardType.Number
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Ongoing", "Tamat").forEach { status ->
-                        FilterChip(
-                            selected = form.statusTerbit == status,
-                            onClick = { viewModel.onStatusChange(status) },
-                            label = { Text(status) }
+                        Text(
+                            text = "Pilih Cover dari Penyimpanan Perangkat",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = TextPrimary
                         )
                     }
-                }
 
-                form.serverError?.let {
-                    Text(text = it, color = MaterialTheme.colorScheme.error)
+                    FigmaFormInput(
+                        label = "Judul Manhwa",
+                        value = form.judul,
+                        placeholder = "Contoh: Shadow Garden",
+                        error = form.judulError,
+                        onChange = viewModel::onJudulChange
+                    )
+
+                    FigmaFormInput(
+                        label = "Author / Kreator",
+                        value = form.author,
+                        placeholder = "Contoh: Sung-Jin",
+                        error = form.authorError,
+                        onChange = viewModel::onAuthorChange
+                    )
+
+                    FigmaFormInput(
+                        label = "Chapter Terbaru",
+                        value = form.chapterTerbaru,
+                        placeholder = "Contoh: 47",
+                        error = form.chapterError,
+                        onChange = viewModel::onChapterChange,
+                        keyboardType = KeyboardType.Number
+                    )
+
+                    FigmaFormInput(
+                        label = "Sinopsis",
+                        value = form.sinopsis,
+                        placeholder = "Ringkasan cerita manhwa...",
+                        error = form.sinopsisError,
+                        onChange = viewModel::onSinopsisChange,
+                        singleLine = false
+                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Genre Utama (pilih satu)",
+                            fontSize = 12.sp,
+                            color = TextSecondary
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(genres, key = { it.id }) { genre ->
+                                FigmaFilterChip(
+                                    label = genre.nama,
+                                    selected = form.genreId == genre.id,
+                                    onClick = { viewModel.onGenreChange(genre.id) }
+                                )
+                            }
+                        }
+                        form.genreError?.let {
+                            Text(
+                                text = it,
+                                color = MaterialTheme.colorScheme.error,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Status Terbit",
+                            fontSize = 12.sp,
+                            color = TextSecondary
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("Ongoing", "Tamat").forEach { status ->
+                                FigmaFilterChip(
+                                    label = status,
+                                    selected = form.statusTerbit == status,
+                                    onClick = { viewModel.onStatusChange(status) }
+                                )
+                            }
+                        }
+                    }
+
+                    form.serverError?.let {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        val ghostShape = RoundedCornerShape(24.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(ghostShape)
+                                .background(GlassFillStrong)
+                                .border(1.dp, GlassStroke, ghostShape)
+                                .clickable(onClick = viewModel::closeForm),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Batal",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(AccentPink)
+                                .clickable(enabled = !isSaving, onClick = viewModel::save),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isSaving) {
+                                CircularProgressIndicator(
+                                    color = OnAccent,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            } else {
+                                Text(
+                                    text = "Simpan",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnAccent
+                                )
+                            }
+                        }
+                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = viewModel::save, enabled = !isSaving) { Text("Simpan") }
-        },
-        dismissButton = {
-            TextButton(onClick = viewModel::closeForm) { Text("Batal") }
         }
-    )
+    }
 }
 
 @Composable
-private fun FormField(
+private fun FigmaFormInput(
     label: String,
     value: String,
+    placeholder: String,
     error: String?,
     onChange: (String) -> Unit,
     singleLine: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        singleLine = singleLine,
-        minLines = if (singleLine) 1 else 3,
-        isError = error != null,
-        supportingText = error?.let { message -> { Text(message) } },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        modifier = Modifier.fillMaxWidth()
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = label, fontSize = 12.sp, color = TextSecondary)
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            placeholder = { Text(placeholder, fontSize = 13.sp, color = TextSecondary) },
+            singleLine = singleLine,
+            minLines = if (singleLine) 1 else 3,
+            maxLines = if (singleLine) 1 else 5,
+            isError = error != null,
+            supportingText = error?.let { message -> { Text(message) } },
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = GlassFill,
+                unfocusedContainerColor = GlassFill,
+                errorContainerColor = GlassFill,
+                focusedBorderColor = AccentPink,
+                unfocusedBorderColor = GlassStroke
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }

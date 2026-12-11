@@ -1,7 +1,6 @@
 package com.example.fourthwall.ui.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,11 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -30,11 +24,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,8 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,89 +49,80 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fourthwall.R
 import com.example.fourthwall.data.model.Catatan
 import com.example.fourthwall.data.model.Manhwa
-import com.example.fourthwall.ui.component.ScreenHeader
+import com.example.fourthwall.ui.component.CoverImage
+import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassStroke
 import com.example.fourthwall.ui.theme.OnAccent
+import com.example.fourthwall.ui.theme.StatusDropped
+import com.example.fourthwall.ui.theme.StatusReading
+import com.example.fourthwall.ui.theme.StatusReadingBg
+import com.example.fourthwall.ui.theme.SurfaceDark
 import com.example.fourthwall.ui.theme.TextPrimary
 import com.example.fourthwall.ui.theme.TextSecondary
 import com.example.fourthwall.viewmodel.CatatanForm
 import com.example.fourthwall.viewmodel.CatatanViewModel
 
-private val CoverGradient = Brush.linearGradient(
-    colors = listOf(Color(0xFFF9B4CE), Color(0xFF8B2F5E))
-)
-
-private val TopGlowBrush = Brush.horizontalGradient(
-    colors = listOf(
-        Color(0x00E87996),
-        Color(0xFFF482AA),
-        Color(0xFF968CF0),
-        Color(0x00968CF0)
-    )
-)
-
 @Composable
-fun CatatanScreen(
-    onBack: () -> Unit,
+fun CatatanTabContent(
     modifier: Modifier = Modifier,
     viewModel: CatatanViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val coverByManhwaId = remember(state.manhwaOptions) {
+        state.manhwaOptions.associate { it.id to it.coverPath }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load() }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ScreenHeader("CATATAN", onBack)
-
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = viewModel::onQueryChange,
-                placeholder = { Text("Cari judul atau isi catatan...") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            state.notice?.let { Text(text = it, color = MaterialTheme.colorScheme.primary) }
+            state.notice?.let {
+                Text(text = it, color = AccentPink, fontSize = 12.sp)
+            }
 
             val loadError = state.loadError
             when {
                 loadError != null -> Column {
-                    Text(text = loadError, color = MaterialTheme.colorScheme.error)
+                    Text(text = loadError, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                     TextButton(onClick = { viewModel.load() }) { Text("Coba lagi") }
                 }
 
-                state.isLoading -> CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
+                state.isLoading -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = AccentPink)
+                }
 
                 state.items.isEmpty() -> Text(
                     text = if (state.query.isBlank()) {
-                        "Belum ada catatan. Tekan + untuk menulis catatan."
+                        "Belum ada catatan pribadi. Tekan tombol + untuk menambah catatan."
                     } else {
-                        "Catatan tidak ditemukan"
+                        "Catatan tidak ditemukan."
                     },
-                    color = TextSecondary
+                    color = TextSecondary,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 8.dp)
                 )
 
                 else -> LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
-                    contentPadding = PaddingValues(bottom = 88.dp)
+                    contentPadding = PaddingValues(bottom = 176.dp)
                 ) {
                     items(state.items, key = { it.id }) { catatan ->
-                        CatatanCard(
+                        CatatanFigmaCard(
                             catatan = catatan,
+                            coverPath = coverByManhwaId[catatan.manhwaId],
                             onEdit = { viewModel.openEdit(catatan) },
                             onDelete = { viewModel.askDelete(catatan) }
                         )
@@ -146,16 +131,24 @@ fun CatatanScreen(
             }
         }
 
-        FloatingActionButton(
-            onClick = viewModel::openCreate,
-            shape = CircleShape,
-            containerColor = AccentPink,
-            contentColor = OnAccent,
+        // Tombol Tambah (+) bulat melayang di atas Bottom Bar sesuai desain Figma.
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(20.dp)
+                .padding(bottom = 96.dp)
+                .size(56.dp)
+                .shadow(12.dp, CircleShape)
+                .clip(CircleShape)
+                .background(AccentPink)
+                .clickable(onClick = viewModel::openCreate),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Add, contentDescription = "Tambah catatan")
+            Text(
+                text = "+",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = OnAccent
+            )
         }
     }
 
@@ -175,43 +168,35 @@ fun CatatanScreen(
     state.deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Hapus Catatan") },
+            containerColor = SurfaceDark,
+            title = { Text("Hapus Catatan", fontWeight = FontWeight.Bold) },
             text = { Text("Hapus catatan \"${target.judul}\"?") },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmDelete) { Text("Hapus") }
+                TextButton(onClick = viewModel::confirmDelete) {
+                    Text("Hapus", color = StatusDropped, fontWeight = FontWeight.Bold)
+                }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::cancelDelete) { Text("Batal") }
+                TextButton(onClick = viewModel::cancelDelete) {
+                    Text("Batal", color = TextSecondary)
+                }
             }
         )
     }
 }
 
 @Composable
-private fun CatatanCard(
+private fun CatatanFigmaCard(
     catatan: Catatan,
+    coverPath: String?,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val shape = RoundedCornerShape(24.dp)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(GlassFill)
-            .border(1.dp, GlassStroke, shape)
-            .clickable(onClick = onEdit)
+    GlassGlowBox(
+        cornerRadius = 24,
+        onClick = onEdit,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        // Garis kilau tipis di tepi atas kartu sesuai desain Figma.
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .height(1.dp)
-                .background(TopGlowBrush)
-        )
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -219,21 +204,14 @@ private fun CatatanCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(
+            CoverImage(
+                coverPath = coverPath,
+                seed = catatan.manhwaId,
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .width(72.dp)
                     .height(96.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(CoverGradient),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Edit,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -255,25 +233,47 @@ private fun CatatanCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = catatan.isi,
-                    fontSize = 12.sp,
-                    color = AccentPink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0x2EF27BAA))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
+                        .background(StatusReadingBg)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(StatusReading)
+                    )
+                    Text(
+                        text = catatan.isi,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = StatusReading,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Ubah", tint = TextSecondary)
+                IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_fw_pen),
+                        contentDescription = "Ubah catatan",
+                        tint = TextPrimary,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = TextSecondary)
+                IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_fw_trash),
+                        contentDescription = "Hapus catatan",
+                        tint = StatusDropped,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }
@@ -282,7 +282,7 @@ private fun CatatanCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CatatanFormDialog(
+fun CatatanFormDialog(
     form: CatatanForm,
     manhwaOptions: List<Manhwa>,
     isSaving: Boolean,
@@ -290,16 +290,30 @@ private fun CatatanFormDialog(
     onJudulChange: (String) -> Unit,
     onIsiChange: (String) -> Unit,
     onSave: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    lockManhwa: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = GlassFill,
+        unfocusedContainerColor = GlassFill,
+        focusedBorderColor = AccentPink,
+        unfocusedBorderColor = GlassStroke
+    )
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (form.id == null) "Tambah Catatan" else "Ubah Catatan") },
+        containerColor = SurfaceDark,
+        title = {
+            Text(
+                text = if (form.id == null) "Tambah Catatan" else "Ubah Catatan",
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (form.id == null) {
+                if (form.id == null && !lockManhwa) {
                     ExposedDropdownMenuBox(
                         expanded = expanded,
                         onExpandedChange = { expanded = !expanded }
@@ -312,12 +326,15 @@ private fun CatatanFormDialog(
                             trailingIcon = {
                                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                             },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = fieldColors,
                             modifier = Modifier
                                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                                 .fillMaxWidth()
                         )
                         ExposedDropdownMenu(
                             expanded = expanded,
+                            containerColor = SurfaceDark,
                             onDismissRequest = { expanded = false }
                         ) {
                             if (manhwaOptions.isEmpty()) {
@@ -328,7 +345,7 @@ private fun CatatanFormDialog(
                             } else {
                                 manhwaOptions.forEach { manhwa ->
                                     DropdownMenuItem(
-                                        text = { Text(manhwa.judul) },
+                                        text = { Text(manhwa.judul, color = TextPrimary) },
                                         onClick = {
                                             onManhwaSelect(manhwa)
                                             expanded = false
@@ -349,17 +366,23 @@ private fun CatatanFormDialog(
                 OutlinedTextField(
                     value = form.judul,
                     onValueChange = onJudulChange,
-                    label = { Text("Judul catatan") },
+                    label = { Text("Judul Catatan") },
+                    placeholder = { Text("Contoh: Teori ending", fontSize = 13.sp) },
                     singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = fieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 OutlinedTextField(
                     value = form.isi,
                     onValueChange = onIsiChange,
-                    label = { Text("Isi catatan") },
+                    label = { Text("Isi Catatan") },
+                    placeholder = { Text("Tulis catatan pribadimu...", fontSize = 13.sp) },
                     minLines = 3,
                     maxLines = 6,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = fieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -374,12 +397,12 @@ private fun CatatanFormDialog(
         },
         confirmButton = {
             TextButton(onClick = onSave, enabled = !isSaving) {
-                Text("Simpan")
+                Text("Simpan", color = AccentPink, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text("Batal", color = TextSecondary)
             }
         }
     )

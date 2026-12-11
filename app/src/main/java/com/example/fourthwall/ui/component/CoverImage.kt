@@ -7,39 +7,61 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.fourthwall.R
 import com.example.fourthwall.data.local.CoverStorage
-import com.example.fourthwall.ui.theme.GlassFill
-import com.example.fourthwall.ui.theme.TextSecondary
+import com.example.fourthwall.ui.theme.TextPrimary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.InputStream
+import kotlin.math.abs
+
+private val FallbackGradients = listOf(
+    Brush.linearGradient(listOf(Color(0xFFF9B4CE), Color(0xFF8B2F5E))),
+    Brush.linearGradient(listOf(Color(0xFFF27BAA), Color(0xFF3A1030))),
+    Brush.linearGradient(listOf(Color(0xFFC9A7FF), Color(0xFFF27BAA))),
+    Brush.linearGradient(listOf(Color(0xFF8B5CF6), Color(0xFF161030))),
+    Brush.linearGradient(listOf(Color(0xFF63B8F2), Color(0xFF251E54))),
+    Brush.linearGradient(listOf(Color(0xFFFB7185), Color(0xFF3D112A)))
+)
 
 // uri dipakai untuk pratinjau gambar yang baru dipilih.
 @Composable
-fun CoverImage(coverPath: String?, modifier: Modifier = Modifier, uri: Uri? = null) {
+fun CoverImage(
+    coverPath: String?,
+    modifier: Modifier = Modifier,
+    uri: Uri? = null,
+    seed: Int = 0,
+    shape: Shape = RoundedCornerShape(14.dp)
+) {
     val context = LocalContext.current
     val bitmap by produceState<ImageBitmap?>(null, coverPath, uri) {
         value = withContext(Dispatchers.IO) { loadCover(context, coverPath, uri) }
     }
 
+    val gradient = FallbackGradients[abs(seed) % FallbackGradients.size]
+
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(GlassFill),
+            .clip(shape)
+            .background(gradient),
         contentAlignment = Alignment.Center
     ) {
         val image = bitmap
@@ -51,7 +73,12 @@ fun CoverImage(coverPath: String?, modifier: Modifier = Modifier, uri: Uri? = nu
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Text(text = "Cover", fontSize = 10.sp, color = TextSecondary)
+            Icon(
+                painter = painterResource(R.drawable.ic_fw_book),
+                contentDescription = "Cover placeholder",
+                tint = TextPrimary.copy(alpha = 0.6f),
+                modifier = Modifier.size(28.dp)
+            )
         }
     }
 }

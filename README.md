@@ -96,6 +96,7 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | Genre (CRUDS) | Selesai (Backend & Android) |
 | Manhwa (CRUDS, Cover Lokal, Filter Genre) | Selesai (Backend & Android) |
 | Progres Baca, Ringkasan Home & Streak | Selesai (Backend & Android) |
-| Catatan (CRUDS, Pencarian, Detail dari Home) | Selesai (Backend & Android) |
-| Koleksi (Many-to-Many Manhwa) | Direncanakan |
-| Pengaturan Akun (Ubah Nama & Password) | Direncanakan |
+| Catatan (CRUDS, Pencarian, Detail dari Home & Detail Manhwa) | Selesai (Backend & Android) |
+| Navigasi Utama (Floating Pill Navbar, Menu Avatar & Glass Bottom Bar) | Selesai (Android - sesuai Figma) |
+| Koleksi (Many-to-Many Manhwa) | UI Tab tersedia, API direncanakan |
+| Pengaturan Akun (Ubah Nama & Password) | UI tersedia, API direncanakan |

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -38,9 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.fourthwall.R
 import com.example.fourthwall.ui.theme.AccentPink
+import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassStroke
+import com.example.fourthwall.ui.theme.OnAccent
+import com.example.fourthwall.ui.theme.TextPrimary
 import com.example.fourthwall.ui.theme.TextSecondary
+import com.example.fourthwall.ui.theme.TopGlowBrush
 
 @Composable
 fun BrandHeader() {
@@ -66,22 +71,42 @@ fun BrandHeader() {
 @Composable
 fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(24.dp)
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(GlassFill)
             .border(1.dp, GlassStroke, shape)
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        content = content
-    )
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+                .height(1.dp)
+                .background(TopGlowBrush)
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            content = content
+        )
+    }
 }
 
 @Composable
 fun CardTitle(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = title, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(
+            text = title,
+            fontFamily = DisplayFontFamily,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary,
+            letterSpacing = (-0.4).sp
+        )
         Text(text = subtitle, fontSize = 12.sp, color = TextSecondary)
     }
 }
@@ -118,7 +143,7 @@ fun GlassTextField(
             trailingIcon = if (isPassword) {
                 {
                     TextButton(onClick = { visible = !visible }) {
-                        Text(if (visible) "Sembunyi" else "Lihat")
+                        Text(if (visible) "Sembunyi" else "Lihat", fontSize = 12.sp)
                     }
                 }
             } else {
@@ -145,6 +170,10 @@ fun PrimaryButton(text: String, isLoading: Boolean, onClick: () -> Unit) {
         onClick = onClick,
         enabled = !isLoading,
         shape = RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AccentPink,
+            contentColor = OnAccent
+        ),
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
@@ -153,10 +182,10 @@ fun PrimaryButton(text: String, isLoading: Boolean, onClick: () -> Unit) {
             CircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.primary
+                color = OnAccent
             )
         } else {
-            Text(text = text, fontWeight = FontWeight.Bold)
+            Text(text = text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
     }
 }
