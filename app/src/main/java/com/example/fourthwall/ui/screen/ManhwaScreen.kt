@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,7 @@ import com.example.fourthwall.ui.component.FigmaManhwaCard
 import com.example.fourthwall.ui.component.FigmaSearchField
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.FloatingNoticePopup
+import com.example.fourthwall.ui.component.rememberNavbarCollapseState
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassAccentFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -72,6 +74,7 @@ fun ManhwaScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val navbarState = rememberNavbarCollapseState()
     var isSearchActive by rememberSaveable(focusSearchOnStart) {
         mutableStateOf(focusSearchOnStart)
     }
@@ -88,7 +91,11 @@ fun ManhwaScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(navbarState.nestedScrollConnection)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -98,6 +105,8 @@ fun ManhwaScreen(
             FloatingNavbar(
                 userName = nama,
                 userRole = role,
+                collapsed = navbarState.collapsed,
+                onExpand = navbarState::expand,
                 onSearchClick = {
                     if (!isSearchActive) {
                         isSearchActive = true

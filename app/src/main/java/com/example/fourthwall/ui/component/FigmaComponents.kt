@@ -1,8 +1,13 @@
 package com.example.fourthwall.ui.component
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +45,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -79,6 +89,30 @@ enum class MainTab(val label: String, val iconRes: Int) {
     SETTINGS("Settings", R.drawable.ic_fw_sliders)
 }
 
+@Stable
+class NavbarCollapseState {
+    var collapsed by mutableStateOf(false)
+        private set
+
+    val nestedScrollConnection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (available.y < -8f) {
+                collapsed = true
+            } else if (available.y > 8f) {
+                collapsed = false
+            }
+            return Offset.Zero
+        }
+    }
+
+    fun expand() {
+        collapsed = false
+    }
+}
+
+@Composable
+fun rememberNavbarCollapseState(): NavbarCollapseState = remember { NavbarCollapseState() }
+
 @Composable
 fun FloatingNavbar(
     userName: String,
@@ -87,115 +121,158 @@ fun FloatingNavbar(
     onOpenSettings: () -> Unit,
     onOpenGenre: (() -> Unit)? = null,
     onLogout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    collapsed: Boolean = false,
+    onExpand: () -> Unit = {}
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
     var showLogoutConfirm by remember { mutableStateOf(false) }
     val pillShape = RoundedCornerShape(30.dp)
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(16.dp, pillShape)
-            .clip(pillShape)
-            .background(GlassBarSurface)
-            .border(1.dp, GlassStroke, pillShape)
-            .padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        val targetWidth by animateDpAsState(
+            targetValue = if (collapsed) 56.dp else maxWidth,
+            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+            label = "navbarWidth"
+        )
+
+        Box(
+            modifier = Modifier
+                .width(targetWidth)
+                .height(54.dp)
+                .shadow(16.dp, pillShape)
+                .clip(pillShape)
+                .background(GlassBarSurface)
+                .border(1.dp, GlassStroke, pillShape)
+                .then(if (collapsed) Modifier.clickable(onClick = onExpand) else Modifier)
+                .padding(
+                    start = if (collapsed) 0.dp else 12.dp,
+                    end = if (collapsed) 0.dp else 10.dp
+                ),
+            contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(R.drawable.logo_navbar_fourthwall),
-                contentDescription = "FourthWall",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .width(133.dp)
-                    .height(34.dp)
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(GlassFill)
-                        .border(1.dp, GlassStroke, CircleShape)
-                        .clickable(onClick = onSearchClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_fw_search),
-                        contentDescription = "Cari",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                Box {
-                    Image(
-                        painter = painterResource(
-                            if (userRole == "admin") R.drawable.avatar_admin else R.drawable.avatar_profile
-                        ),
-                        contentDescription = "Profil",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .clickable { menuExpanded = true }
-                    )
-
-                    val popoverShape = RoundedCornerShape(22.dp)
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false },
-                        offset = DpOffset(0.dp, 8.dp),
-                        shape = popoverShape,
-                        containerColor = SurfaceDark,
-                        modifier = Modifier
-                            .width(220.dp)
-                            .border(1.dp, GlassStroke, popoverShape)
+            AnimatedContent(
+                targetState = collapsed,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "navbarContent"
+            ) { isCollapsed ->
+                if (isCollapsed) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        PopoverMenuItem(
-                            iconRes = R.drawable.ic_fw_user,
-                            label = "Profil",
-                            tint = TextPrimary,
-                            onClick = {
-                                menuExpanded = false
-                                showProfileDialog = true
-                            }
+                        Image(
+                            painter = painterResource(R.drawable.logo_icon_fourthwall),
+                            contentDescription = "FourthWall",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(34.dp)
                         )
-                        PopoverMenuItem(
-                            iconRes = R.drawable.ic_fw_sliders,
-                            label = "Pengaturan",
-                            tint = TextPrimary,
-                            onClick = {
-                                menuExpanded = false
-                                onOpenSettings()
-                            }
-                        )
-                        Box(
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.logo_navbar_fourthwall),
+                            contentDescription = "FourthWall",
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                .height(1.dp)
-                                .background(GlassStroke)
+                                .width(133.dp)
+                                .height(34.dp)
                         )
-                        PopoverMenuItem(
-                            iconRes = R.drawable.ic_fw_logout,
-                            label = "Keluar",
-                            tint = StatusDropped,
-                            onClick = {
-                                menuExpanded = false
-                                showLogoutConfirm = true
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(GlassFill)
+                                    .border(1.dp, GlassStroke, CircleShape)
+                                    .clickable(onClick = onSearchClick),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_fw_search),
+                                    contentDescription = "Cari",
+                                    tint = TextSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
-                        )
+
+                            Box {
+                                Image(
+                                    painter = painterResource(
+                                        if (userRole == "admin") {
+                                            R.drawable.avatar_admin
+                                        } else {
+                                            R.drawable.avatar_profile
+                                        }
+                                    ),
+                                    contentDescription = "Profil",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .clickable { menuExpanded = true }
+                                )
+
+                                val popoverShape = RoundedCornerShape(22.dp)
+                                DropdownMenu(
+                                    expanded = menuExpanded,
+                                    onDismissRequest = { menuExpanded = false },
+                                    offset = DpOffset(0.dp, 8.dp),
+                                    shape = popoverShape,
+                                    containerColor = SurfaceDark,
+                                    modifier = Modifier
+                                        .width(220.dp)
+                                        .border(1.dp, GlassStroke, popoverShape)
+                                ) {
+                                    PopoverMenuItem(
+                                        iconRes = R.drawable.ic_fw_user,
+                                        label = "Profil",
+                                        tint = TextPrimary,
+                                        onClick = {
+                                            menuExpanded = false
+                                            showProfileDialog = true
+                                        }
+                                    )
+                                    PopoverMenuItem(
+                                        iconRes = R.drawable.ic_fw_sliders,
+                                        label = "Pengaturan",
+                                        tint = TextPrimary,
+                                        onClick = {
+                                            menuExpanded = false
+                                            onOpenSettings()
+                                        }
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                            .height(1.dp)
+                                            .background(GlassStroke)
+                                    )
+                                    PopoverMenuItem(
+                                        iconRes = R.drawable.ic_fw_logout,
+                                        label = "Keluar",
+                                        tint = StatusDropped,
+                                        onClick = {
+                                            menuExpanded = false
+                                            showLogoutConfirm = true
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

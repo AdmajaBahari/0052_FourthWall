@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,7 @@ import com.example.fourthwall.ui.component.FigmaSearchField
 import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.GlassGlowBox
+import com.example.fourthwall.ui.component.rememberNavbarCollapseState
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.GlassStroke
 import com.example.fourthwall.ui.theme.OnAccent
@@ -140,6 +142,7 @@ fun LibraryScreen(
     val progresState by progresViewModel.uiState.collectAsStateWithLifecycle()
     val catatanState by catatanViewModel.uiState.collectAsStateWithLifecycle()
     val koleksiState by koleksiViewModel.uiState.collectAsStateWithLifecycle()
+    val navbarState = rememberNavbarCollapseState()
 
     LaunchedEffect(initialStatus) {
         if (initialTab == 0 && initialStatus != null) {
@@ -150,12 +153,15 @@ fun LibraryScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .nestedScroll(navbarState.nestedScrollConnection)
             .padding(start = 20.dp, end = 20.dp, top = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         FloatingNavbar(
             userName = nama,
             userRole = role,
+            collapsed = navbarState.collapsed,
+            onExpand = navbarState::expand,
             onSearchClick = {
                 val next = !showSearch
                 showSearch = next

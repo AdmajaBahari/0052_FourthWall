@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +62,7 @@ import com.example.fourthwall.ui.component.FigmaManhwaCard
 import com.example.fourthwall.ui.component.FigmaStatusChip
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.GlassGlowBox
+import com.example.fourthwall.ui.component.rememberNavbarCollapseState
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.GlassAccentFill
@@ -95,6 +97,7 @@ fun HomeScreen(
 ) {
     val isAdmin = role == "admin"
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navbarState = rememberNavbarCollapseState()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.load(isAdmin = isAdmin)
@@ -103,19 +106,28 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = 12.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+            .nestedScroll(navbarState.nestedScrollConnection)
+            .padding(top = 12.dp)
     ) {
         FloatingNavbar(
             userName = nama,
             userRole = role,
+            collapsed = navbarState.collapsed,
+            onExpand = navbarState::expand,
             onSearchClick = { onOpenExplore(true) },
             onOpenSettings = onOpenSettings,
             onOpenGenre = onOpenGenre,
             onLogout = onLogout,
             modifier = Modifier.padding(horizontal = 20.dp)
         )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(top = 18.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
 
         state.error?.let { message ->
             Row(
@@ -176,6 +188,7 @@ fun HomeScreen(
             onOpenDetail = onOpenManhwaDetail,
             modifier = Modifier.padding(horizontal = 20.dp)
         )
+        }
     }
 }
 

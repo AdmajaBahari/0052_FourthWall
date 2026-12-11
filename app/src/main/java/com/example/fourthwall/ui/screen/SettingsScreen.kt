@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,6 +40,7 @@ import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.GlassTextField
 import com.example.fourthwall.ui.component.LogoutConfirmDialog
+import com.example.fourthwall.ui.component.rememberNavbarCollapseState
 import com.example.fourthwall.ui.theme.AccentPink
 import com.example.fourthwall.ui.theme.DisplayFontFamily
 import com.example.fourthwall.ui.theme.OnAccent
@@ -64,6 +66,7 @@ fun SettingsScreen(
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var showLogoutConfirm by remember { mutableStateOf(false) }
+    val navbarState = rememberNavbarCollapseState()
 
     LaunchedEffect(state.clearPasswordTick) {
         if (state.clearPasswordTick > 0) {
@@ -73,30 +76,41 @@ fun SettingsScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(navbarState.nestedScrollConnection)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 104.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp)
         ) {
             FloatingNavbar(
                 userName = nama,
                 userRole = role,
+                collapsed = navbarState.collapsed,
+                onExpand = navbarState::expand,
                 onSearchClick = onOpenExploreSearch,
                 onOpenSettings = {},
                 onOpenGenre = onOpenGenre,
                 onLogout = onLogout
             )
 
-            Text(
-                text = "Pengaturan Akun",
-                fontFamily = DisplayFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = TextPrimary
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 16.dp, bottom = 104.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "Pengaturan Akun",
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = TextPrimary
+                )
 
         GlassGlowBox(cornerRadius = 22, modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -244,13 +258,14 @@ fun SettingsScreen(
                 .clickable { showLogoutConfirm = true },
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "Keluar Akun",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = StatusDropped
-            )
-        }
+                Text(
+                    text = "Keluar Akun",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = StatusDropped
+                )
+            }
+            }
         }
 
         FloatingNoticePopup(
