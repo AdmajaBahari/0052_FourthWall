@@ -196,7 +196,7 @@ private fun KoleksiFigmaCard(
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             CoverImage(
-                coverPath = null,
+                coverPath = koleksi.coverPath,
                 seed = koleksi.id,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier

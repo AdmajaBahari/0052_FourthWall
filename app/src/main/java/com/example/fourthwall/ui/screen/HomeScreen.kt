@@ -15,10 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,8 +29,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -163,11 +164,12 @@ fun HomeScreen(
             )
         }
 
-        KatalogTerbaruSection(
+        ManhwaTerbaruSection(
             isAdmin = isAdmin,
             genres = state.genres.map { it.id to it.nama },
             selectedGenreId = state.selectedGenreId,
-            manhwaList = state.katalog.take(4),
+            // id terbesar = paling baru ditambahkan.
+            manhwaList = state.katalog.sortedByDescending { it.id }.take(4),
             onSelectGenre = viewModel::onGenreFilter,
             onLihatSemua = { onOpenExplore(false) },
             onOpenGenre = onOpenGenre,
@@ -184,11 +186,6 @@ private fun HeroReadingCarouselSection(
     onOpenExplore: () -> Unit,
     onContinue: (Int) -> Unit
 ) {
-    val listState: LazyListState = rememberLazyListState()
-    val activeIndex by remember {
-        derivedStateOf { listState.firstVisibleItemIndex }
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when {
             isLoading && reading.isEmpty() -> Box(
@@ -205,37 +202,55 @@ private fun HeroReadingCarouselSection(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
 
-            else -> {
-                LazyRow(
-                    state = listState,
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    items(reading, key = { it.id }) { progres ->
-                        HeroReadingCard(
-                            progres = progres,
-                            onContinue = { onContinue(progres.manhwaId) }
-                        )
-                    }
-                }
+            else -> ReadingCarousel(reading = reading, onContinue = onContinue)
+        }
+    }
+}
 
-                val dotCount = reading.size.coerceAtLeast(1).coerceAtMost(6)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    repeat(dotCount) { index ->
-                        val isActive = index == (activeIndex % dotCount)
-                        Box(
-                            modifier = Modifier
-                                .height(6.dp)
-                                .width(if (isActive) 18.dp else 6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(if (isActive) AccentPink else GlassStroke)
-                        )
-                    }
-                }
+// Carousel berputar: setelah card terakhir kembali ke card pertama.
+@Composable
+private fun ReadingCarousel(
+    reading: List<Progres>,
+    onContinue: (Int) -> Unit
+) {
+    val total = reading.size
+
+    // key(total): posisi dihitung ulang kalau jumlah card berubah.
+    key(total) {
+        // Halaman dibuat sangat banyak, lalu isinya diulang dengan sisa bagi (%).
+        val pageCount = if (total > 1) Int.MAX_VALUE else 1
+        val firstPage = if (total > 1) Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2) % total else 0
+        val pagerState = rememberPagerState(initialPage = firstPage) { pageCount }
+
+        HorizontalPager(
+            state = pagerState,
+            pageSize = PageSize.Fixed(340.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            pageSpacing = 14.dp
+        ) { page ->
+            val progres = reading[page % total]
+            HeroReadingCard(
+                progres = progres,
+                onContinue = { onContinue(progres.manhwaId) }
+            )
+        }
+
+        val dotCount = total.coerceAtMost(6)
+        val activeDot = (pagerState.currentPage % total) % dotCount
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            repeat(dotCount) { index ->
+                val isActive = index == activeDot
+                Box(
+                    modifier = Modifier
+                        .height(6.dp)
+                        .width(if (isActive) 18.dp else 6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(if (isActive) AccentPink else GlassStroke)
+                )
             }
         }
     }
@@ -639,7 +654,7 @@ private fun AdminOverviewCard(
 }
 
 @Composable
-private fun KatalogTerbaruSection(
+private fun ManhwaTerbaruSection(
     isAdmin: Boolean,
     genres: List<Pair<Int, String>>,
     selectedGenreId: Int?,
@@ -660,7 +675,7 @@ private fun KatalogTerbaruSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Katalog Terbaru",
+                text = "Manhwa Terbaru",
                 fontFamily = DisplayFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,

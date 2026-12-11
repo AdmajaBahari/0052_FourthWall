@@ -160,10 +160,10 @@ fun FloatingNavbar(
                                 showProfileDialog = true
                             }
                         )
-                        if (userRole == "admin" && onOpenGenre != null) {
+                        if (onOpenGenre != null) {
                             PopoverMenuItem(
                                 iconRes = R.drawable.ic_fw_folder,
-                                label = "Kelola Genre",
+                                label = if (userRole == "admin") "Kelola Genre" else "Daftar Genre",
                                 tint = TextPrimary,
                                 onClick = {
                                     menuExpanded = false

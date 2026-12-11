@@ -34,12 +34,14 @@ function manhwaKeJson(m) {
 
 function ringkasKeJson(k) {
   const daftarManhwa = Array.isArray(k.manhwa) ? k.manhwa : [];
+  const coverPertama = daftarManhwa.find((m) => m.cover_path)?.cover_path || null;
   return {
     id: k.id,
     nama: k.nama,
     deskripsi: k.deskripsi || '',
     jumlahManhwa: daftarManhwa.length,
     manhwaIds: daftarManhwa.map((m) => m.id),
+    coverPath: coverPertama,
   };
 }
 
@@ -63,7 +65,7 @@ async function list(req, res) {
         {
           model: Manhwa,
           as: 'manhwa',
-          attributes: ['id'],
+          attributes: ['id', 'cover_path'],
           through: { attributes: [] },
         },
       ],
@@ -129,7 +131,7 @@ async function update(req, res) {
         {
           model: Manhwa,
           as: 'manhwa',
-          attributes: ['id'],
+          attributes: ['id', 'cover_path'],
           through: { attributes: [] },
         },
       ],

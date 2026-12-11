@@ -155,8 +155,17 @@ fun LibraryScreen(
         FloatingNavbar(
             userName = nama,
             userRole = role,
-            onSearchClick = { showSearch = !showSearch },
+            onSearchClick = {
+                val next = !showSearch
+                showSearch = next
+                if (!next) {
+                    if (progresState.query.isNotEmpty()) progresViewModel.onQueryChange("")
+                    if (catatanState.query.isNotEmpty()) catatanViewModel.onQueryChange("")
+                    if (koleksiState.query.isNotEmpty()) koleksiViewModel.onQueryChange("")
+                }
+            },
             onOpenSettings = onOpenSettings,
+            onOpenGenre = onOpenGenre,
             onLogout = onLogout
         )
 

@@ -115,26 +115,24 @@ fun ManhwaScreen(
                         onClick = { viewModel.onGenreFilter(genre.id) }
                     )
                 }
-                if (isAdmin) {
-                    item {
-                        val shape = RoundedCornerShape(16.dp)
-                        Box(
-                            modifier = Modifier
-                                .height(32.dp)
-                                .clip(shape)
-                                .background(GlassAccentFill)
-                                .border(1.dp, GlassStroke, shape)
-                                .clickable(onClick = onOpenGenre)
-                                .padding(horizontal = 14.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "⚙ Kelola Genre",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = AccentPink
-                            )
-                        }
+                item {
+                    val shape = RoundedCornerShape(16.dp)
+                    Box(
+                        modifier = Modifier
+                            .height(32.dp)
+                            .clip(shape)
+                            .background(GlassAccentFill)
+                            .border(1.dp, GlassStroke, shape)
+                            .clickable(onClick = onOpenGenre)
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isAdmin) "⚙ Kelola Genre" else "Daftar Genre",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AccentPink
+                        )
                     }
                 }
             }

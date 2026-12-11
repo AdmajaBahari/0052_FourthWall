@@ -5,7 +5,8 @@ data class Koleksi(
     val nama: String,
     val deskripsi: String,
     val jumlahManhwa: Int,
-    val manhwaIds: List<Int> = emptyList()
+    val manhwaIds: List<Int> = emptyList(),
+    val coverPath: String? = null
 )
 
 data class KoleksiDetail(
