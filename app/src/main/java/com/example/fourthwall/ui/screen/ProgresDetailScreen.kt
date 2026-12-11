@@ -64,13 +64,18 @@ import com.example.fourthwall.viewmodel.ProgresDetailViewModel
 fun ProgresDetailScreen(
     manhwaId: Int,
     onBack: () -> Unit,
+    onDeleted: (String) -> Unit = { onBack() },
     modifier: Modifier = Modifier,
     viewModel: ProgresDetailViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(manhwaId) { viewModel.load(manhwaId) }
-    LaunchedEffect(state.isDeleted) { if (state.isDeleted) onBack() }
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) {
+            onDeleted(state.notice ?: "Progres berhasil dihapus")
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(

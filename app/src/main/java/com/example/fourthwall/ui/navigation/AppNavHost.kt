@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -20,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fourthwall.ui.component.FloatingNoticePopup
 import com.example.fourthwall.ui.component.GlassBottomBar
 import com.example.fourthwall.ui.component.MainTab
 import com.example.fourthwall.ui.screen.GenreScreen
@@ -45,6 +49,7 @@ fun AppNavHost(
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    var globalNotice by remember { mutableStateOf<String?>(null) }
 
     val activeBottomTab: MainTab? = when {
         currentRoute == Routes.HOME -> MainTab.HOME
@@ -233,6 +238,10 @@ fun AppNavHost(
                         manhwaId = entry.arguments?.getInt("id") ?: 0,
                         isAdmin = user.role == "admin",
                         onBack = dropUnlessResumed { navController.popBackStack() },
+                        onDeleted = { message ->
+                            globalNotice = message
+                            navController.popBackStack()
+                        },
                         onOpenProgres = { manhwaId ->
                             navController.navigate(Routes.progresDetail(manhwaId)) {
                                 launchSingleTop = true
@@ -247,7 +256,11 @@ fun AppNavHost(
             ) { entry ->
                 ProgresDetailScreen(
                     manhwaId = entry.arguments?.getInt("manhwaId") ?: 0,
-                    onBack = dropUnlessResumed { navController.popBackStack() }
+                    onBack = dropUnlessResumed { navController.popBackStack() },
+                    onDeleted = { message ->
+                        globalNotice = message
+                        navController.popBackStack()
+                    }
                 )
             }
             composable(
@@ -287,6 +300,14 @@ fun AppNavHost(
                     .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
             )
         }
+
+        FloatingNoticePopup(
+            message = globalNotice,
+            onDismiss = { globalNotice = null },
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(start = 20.dp, end = 20.dp, top = 78.dp)
+        )
     }
 
     LaunchedEffect(session) {

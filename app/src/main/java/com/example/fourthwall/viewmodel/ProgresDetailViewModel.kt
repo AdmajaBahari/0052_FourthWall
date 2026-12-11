@@ -137,7 +137,15 @@ class ProgresDetailViewModel : ViewModel() {
                 it.copy(showDelete = false, isSaving = true, error = null, notice = null)
             }
             progresRepository.delete(id)
-                .onSuccess { _uiState.update { it.copy(isSaving = false, isDeleted = true) } }
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            isDeleted = true,
+                            notice = response.message
+                        )
+                    }
+                }
                 .onFailure { error ->
                     _uiState.update { it.copy(isSaving = false, error = error.message) }
                 }

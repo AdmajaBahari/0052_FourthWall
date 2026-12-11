@@ -80,6 +80,7 @@ fun ManhwaDetailScreen(
     manhwaId: Int,
     isAdmin: Boolean,
     onBack: () -> Unit,
+    onDeleted: (String) -> Unit = { onBack() },
     onOpenProgres: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ManhwaViewModel = viewModel()
@@ -97,7 +98,8 @@ fun ManhwaDetailScreen(
     var noteForm by remember { mutableStateOf<CatatanForm?>(null) }
     var isNoteSaving by remember { mutableStateOf(false) }
     var deleteNoteTarget by remember { mutableStateOf<Catatan?>(null) }
-    var koleksiNotice by remember { mutableStateOf<String?>(null) }
+    var detailNotice by remember { mutableStateOf<String?>(null) }
+    var detailNoticeError by remember { mutableStateOf(false) }
 
     fun loadUserExtras() {
         if (isAdmin) return
@@ -124,7 +126,9 @@ fun ManhwaDetailScreen(
     }
 
     LaunchedEffect(state.isDetailDeleted) {
-        if (state.isDetailDeleted) onBack()
+        if (state.isDetailDeleted) {
+            onDeleted(state.notice ?: "Manhwa berhasil dihapus")
+        }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -160,7 +164,7 @@ fun ManhwaDetailScreen(
                             progres = myProgres,
                             onOpenProgres = { onOpenProgres(manhwa.id) },
                             onKoleksiClick = {
-                                koleksiNotice = null
+                                detailNotice = null
                                 showKoleksiDialog = true
                             }
                         )
@@ -199,9 +203,11 @@ fun ManhwaDetailScreen(
         }
 
         FloatingNoticePopup(
-            message = koleksiNotice ?: state.notice,
+            message = detailNotice ?: state.notice,
+            isError = detailNoticeError,
             onDismiss = {
-                koleksiNotice = null
+                detailNotice = null
+                detailNoticeError = false
                 viewModel.clearNotice()
             },
             modifier = Modifier
@@ -280,9 +286,17 @@ fun ManhwaDetailScreen(
                             result
                                 .onSuccess {
                                     noteForm = null
+                                    detailNoticeError = false
+                                    detailNotice = if (form.id == null) {
+                                        "Catatan disimpan"
+                                    } else {
+                                        "Catatan diperbarui"
+                                    }
                                     loadUserExtras()
                                 }
                                 .onFailure { err ->
+                                    detailNoticeError = true
+                                    detailNotice = err.message ?: "Gagal menyimpan catatan"
                                     noteForm = form.copy(error = err.message)
                                 }
                         }
@@ -304,7 +318,16 @@ fun ManhwaDetailScreen(
                         val id = target.id
                         deleteNoteTarget = null
                         scope.launch {
-                            catatanRepository.delete(id).onSuccess { loadUserExtras() }
+                            catatanRepository.delete(id)
+                                .onSuccess { res ->
+                                    detailNoticeError = false
+                                    detailNotice = res.message
+                                    loadUserExtras()
+                                }
+                                .onFailure { err ->
+                                    detailNoticeError = true
+                                    detailNotice = err.message ?: "Gagal menghapus catatan"
+                                }
                         }
                     }
                 ) {
@@ -341,6 +364,7 @@ fun ManhwaDetailScreen(
                                     .clip(RoundedCornerShape(14.dp))
                                     .background(if (sudahMasuk) GlassAccentFill else GlassFill)
                                     .clickable {
+                                        showKoleksiDialog = false
                                         scope.launch {
                                             val result = if (sudahMasuk) {
                                                 koleksiRepository.removeManhwa(koleksi.id, manhwaId)
@@ -349,11 +373,13 @@ fun ManhwaDetailScreen(
                                             }
                                             result
                                                 .onSuccess { res ->
-                                                    koleksiNotice = res.message
+                                                    detailNoticeError = false
+                                                    detailNotice = res.message
                                                     loadUserExtras()
                                                 }
                                                 .onFailure { err ->
-                                                    koleksiNotice = err.message
+                                                    detailNoticeError = true
+                                                    detailNotice = err.message ?: "Gagal memperbarui koleksi"
                                                 }
                                         }
                                     }
