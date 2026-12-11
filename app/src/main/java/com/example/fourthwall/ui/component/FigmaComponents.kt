@@ -137,7 +137,9 @@ fun FloatingNavbar(
 
                 Box {
                     Image(
-                        painter = painterResource(R.drawable.avatar_profile),
+                        painter = painterResource(
+                            if (userRole == "admin") R.drawable.avatar_admin else R.drawable.avatar_profile
+                        ),
                         contentDescription = "Profil",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
