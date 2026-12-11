@@ -1,32 +1,32 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
-const User = sequelize.define('User', {
+const ProgresBaca = sequelize.define('ProgresBaca', {
   id: {
     type: DataTypes.INTEGER.UNSIGNED,
     autoIncrement: true,
     primaryKey: true,
   },
-  nama: {
-    type: DataTypes.STRING(100),
+  user_id: {
+    type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false,
   },
-  email: {
-    type: DataTypes.STRING(255),
-    allowNull: false,
-    unique: true,
-  },
-  password_hash: {
-    type: DataTypes.STRING(255),
+  manhwa_id: {
+    type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false,
   },
-  role: {
-    type: DataTypes.ENUM('admin', 'user'),
+  chapter_terakhir: {
+    type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false,
-    defaultValue: 'user',
+    defaultValue: 0,
+  },
+  status: {
+    type: DataTypes.ENUM('Reading', 'Completed', 'On Hold', 'Dropped'),
+    allowNull: false,
+    defaultValue: 'Reading',
   },
 }, {
-  tableName: 'users',
+  tableName: 'progres_baca',
 });
 
-module.exports = User;
+module.exports = ProgresBaca;
