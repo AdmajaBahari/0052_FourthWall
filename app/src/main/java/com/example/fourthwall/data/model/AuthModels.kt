@@ -47,3 +47,9 @@ data class ProfileResponse(
     val email: String,
     val role: String
 )
+
+// Bentuk error dari backend, contoh: {"message":"Email atau password salah"}
+data class ErrorResponse(
+    val message: String?
+)
+

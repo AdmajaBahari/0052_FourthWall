@@ -1,5 +1,7 @@
 package com.example.fourthwall.data.remote
 
+import android.content.Context
+import com.example.fourthwall.data.local.TokenManager
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -12,19 +14,39 @@ object ApiConfig {
     // Wajib diakhiri "/" agar path relatif Retrofit tersambung benar.
     const val BASE_URL = "http://10.0.2.2:3000/api/"
 
+    private lateinit var tokenManager: TokenManager
+
+    // Dipanggil sekali saat aplikasi dibuka.
+    fun init(context: Context) {
+        tokenManager = TokenManager(context)
+    }
+
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-    private val client = OkHttpClient.Builder()
-        .addInterceptor(loggingInterceptor)
+    private fun clientBuilder() = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
-        .build()
 
-    val retrofit: Retrofit = Retrofit.Builder()
+    private fun buildRetrofit(client: OkHttpClient) = Retrofit.Builder()
         .baseUrl(BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
+
+    // Khusus refresh, tanpa authenticator supaya tidak berputar tanpa henti.
+    private val refreshApi: AuthApi by lazy {
+        val client = clientBuilder().addInterceptor(loggingInterceptor).build()
+        buildRetrofit(client).create(AuthApi::class.java)
+    }
+
+    val retrofit: Retrofit by lazy {
+        val client = clientBuilder()
+            .addInterceptor(AuthInterceptor(tokenManager))
+            .addInterceptor(loggingInterceptor)
+            .authenticator(TokenAuthenticator(tokenManager, refreshApi))
+            .build()
+        buildRetrofit(client)
+    }
 }

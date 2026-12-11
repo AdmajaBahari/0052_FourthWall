@@ -41,7 +41,12 @@ class TokenManager(context: Context) {
         }
     }
 
-    // Dipakai saat logout.
+    // Dipakai setelah refresh token berhasil.
+    suspend fun saveAccessToken(accessToken: String) {
+        dataStore.edit { it[Keys.ACCESS_TOKEN] = accessToken }
+    }
+
+    // Dipakai saat logout atau refresh token sudah tidak berlaku.
     suspend fun clearSession() {
         dataStore.edit { it.clear() }
     }
