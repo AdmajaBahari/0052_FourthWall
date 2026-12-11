@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fourthwall.ui.screen.CatatanScreen
 import com.example.fourthwall.ui.screen.GenreScreen
 import com.example.fourthwall.ui.screen.HomeScreen
 import com.example.fourthwall.ui.screen.LoginScreen
@@ -72,6 +73,9 @@ fun AppNavHost(
                         navController.navigate(Routes.progresDetail(manhwaId)) {
                             launchSingleTop = true
                         }
+                    },
+                    onOpenCatatan = {
+                        navController.navigate(Routes.CATATAN) { launchSingleTop = true }
                     },
                     onLogout = sessionViewModel::logout
                 )
@@ -141,6 +145,11 @@ fun AppNavHost(
         ) { entry ->
             ProgresDetailScreen(
                 manhwaId = entry.arguments?.getInt("manhwaId") ?: 0,
+                onBack = dropUnlessResumed { navController.popBackStack() }
+            )
+        }
+        composable(Routes.CATATAN) {
+            CatatanScreen(
                 onBack = dropUnlessResumed { navController.popBackStack() }
             )
         }

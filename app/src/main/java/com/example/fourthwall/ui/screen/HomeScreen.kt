@@ -52,6 +52,7 @@ fun HomeScreen(
     // status null berarti semua progres.
     onOpenProgres: (String?) -> Unit,
     onOpenProgresDetail: (Int) -> Unit,
+    onOpenCatatan: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel()
@@ -72,7 +73,7 @@ fun HomeScreen(
             "Daftar Manhwa" to onOpenManhwa,
             "Daftar Genre" to onOpenGenre,
             "Progres Baca" to { onOpenProgres(null) },
-            "Catatan" to null,
+            "Catatan" to onOpenCatatan,
             "Koleksi" to null
         )
     }
@@ -122,12 +123,11 @@ fun HomeScreen(
                 modifier = Modifier.height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Detail Catatan menyusul di minggu 5.
                 SummaryCard(
                     label = "Catatan",
                     value = ringkasan?.catatan,
                     detailLabel = "Detail",
-                    onDetail = null,
+                    onDetail = onOpenCatatan,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
