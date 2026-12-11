@@ -6,4 +6,6 @@ object Routes {
     const val REGISTER = "register"
     const val HOME = "home"
     const val GENRE = "genre"
+
+    const val MANHWA = "manhwa"
 }

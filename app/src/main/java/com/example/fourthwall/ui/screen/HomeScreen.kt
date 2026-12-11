@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 fun HomeScreen(
     nama: String,
     role: String,
+    onOpenManhwa: () -> Unit,
     onOpenGenre: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
@@ -24,16 +25,16 @@ fun HomeScreen(
     val isAdmin = role == "admin"
     // Menu dengan aksi null belum dibuat.
     val menus: List<Pair<String, (() -> Unit)?>> = if (isAdmin) {
-        listOf("Kelola Manhwa" to null, "Kelola Genre" to onOpenGenre)
+        listOf("Kelola Manhwa" to onOpenManhwa, "Kelola Genre" to onOpenGenre)
     } else {
         listOf(
+            "Daftar Manhwa" to onOpenManhwa,
             "Daftar Genre" to onOpenGenre,
             "Progres Baca" to null,
             "Catatan" to null,
             "Koleksi" to null
         )
     }
-
     Column(
         modifier = modifier
             .fillMaxSize()

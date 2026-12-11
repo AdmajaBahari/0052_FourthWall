@@ -18,6 +18,7 @@ import com.example.fourthwall.ui.screen.RegisterScreen
 import com.example.fourthwall.ui.screen.SplashScreen
 import com.example.fourthwall.viewmodel.SessionState
 import com.example.fourthwall.viewmodel.SessionViewModel
+import com.example.fourthwall.ui.screen.ManhwaScreen
 
 @Composable
 fun AppNavHost(
@@ -57,6 +58,7 @@ fun AppNavHost(
                 HomeScreen(
                     nama = user.nama,
                     role = user.role,
+                    onOpenManhwa = { navController.navigate(Routes.MANHWA) },
                     onOpenGenre = { navController.navigate(Routes.GENRE) },
                     onLogout = sessionViewModel::logout
                 )
@@ -66,6 +68,15 @@ fun AppNavHost(
             val user = session as? SessionState.LoggedIn
             if (user != null) {
                 GenreScreen(
+                    isAdmin = user.role == "admin",
+                    onBack = dropUnlessResumed { navController.popBackStack() }
+                )
+            }
+        }
+        composable(Routes.MANHWA) {
+            val user = session as? SessionState.LoggedIn
+            if (user != null) {
+                ManhwaScreen(
                     isAdmin = user.role == "admin",
                     onBack = dropUnlessResumed { navController.popBackStack() }
                 )
