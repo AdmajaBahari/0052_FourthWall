@@ -23,4 +23,7 @@ object Routes {
 
     const val PROGRES_DETAIL = "progres/manhwa/{manhwaId}"
     fun progresDetail(manhwaId: Int) = "progres/manhwa/$manhwaId"
+
+    const val KOLEKSI_DETAIL = "koleksi/{koleksiId}"
+    fun koleksiDetail(koleksiId: Int) = "koleksi/$koleksiId"
 }

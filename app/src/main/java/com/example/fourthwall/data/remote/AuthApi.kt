@@ -5,6 +5,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 
 interface AuthApi {
     @POST("auth/register")
@@ -18,4 +19,10 @@ interface AuthApi {
 
     @GET("auth/profile")
     suspend fun getProfile(): Response<ProfileResponse>
+
+    @PUT("auth/profile")
+    suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<ProfileResponse>
+
+    @PUT("auth/password")
+    suspend fun updatePassword(@Body request: UpdatePasswordRequest): Response<MessageResponse>
 }

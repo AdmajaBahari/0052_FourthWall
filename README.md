@@ -67,6 +67,8 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/auth/login | Login, mengembalikan access dan refresh token |
 | POST | /api/auth/refresh | Meminta access token baru |
 | GET | /api/auth/profile | Data pengguna yang sedang login |
+| PUT | /api/auth/profile | Ubah nama pengguna akun yang sedang login (Admin/User) |
+| PUT | /api/auth/password | Ubah password akun yang sedang login (Admin/User) |
 | GET | /api/manhwa?search=&genreId= | Daftar, cari, dan filter manhwa |
 | GET | /api/manhwa/:id | Detail manhwa |
 | POST | /api/manhwa | Tambah manhwa (Admin) |
@@ -87,6 +89,13 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/catatan | Tambah catatan pada manhwa (User) |
 | PUT | /api/catatan/:id | Ubah judul dan isi catatan (User) |
 | DELETE | /api/catatan/:id | Hapus catatan milik User |
+| GET | /api/koleksi?search= | Daftar dan cari koleksi milik User |
+| GET | /api/koleksi/:id | Detail koleksi beserta daftar manhwa (User) |
+| POST | /api/koleksi | Buat koleksi baru (User) |
+| PUT | /api/koleksi/:id | Ubah nama dan deskripsi koleksi (User) |
+| DELETE | /api/koleksi/:id | Hapus koleksi milik User |
+| POST | /api/koleksi/:id/manhwa | Tambah manhwa ke dalam koleksi (User) |
+| DELETE | /api/koleksi/:id/manhwa/:manhwaId | Keluarkan manhwa dari koleksi (User) |
 
 ## Status Fitur
 
@@ -97,6 +106,6 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | Manhwa (CRUDS, Cover Lokal, Filter Genre) | Selesai (Backend & Android) |
 | Progres Baca, Ringkasan Home & Streak | Selesai (Backend & Android) |
 | Catatan (CRUDS, Pencarian, Detail dari Home & Detail Manhwa) | Selesai (Backend & Android) |
+| Koleksi (Many-to-Many Manhwa, Detail & Kelola Isi Koleksi) | Selesai (Backend & Android) |
+| Pengaturan Akun (Ubah Nama & Password) | Selesai (Backend & Android) |
 | Navigasi Utama (Floating Pill Navbar, Menu Avatar & Glass Bottom Bar) | Selesai (Android - sesuai Figma) |
-| Koleksi (Many-to-Many Manhwa) | UI Tab tersedia, API direncanakan |
-| Pengaturan Akun (Ubah Nama & Password) | UI tersedia, API direncanakan |

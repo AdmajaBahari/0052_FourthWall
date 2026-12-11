@@ -10,13 +10,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,6 +32,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fourthwall.ui.component.FloatingNavbar
 import com.example.fourthwall.ui.component.GlassGlowBox
 import com.example.fourthwall.ui.component.GlassTextField
@@ -36,21 +43,32 @@ import com.example.fourthwall.ui.theme.OnAccent
 import com.example.fourthwall.ui.theme.StatusDropped
 import com.example.fourthwall.ui.theme.StatusDroppedBg
 import com.example.fourthwall.ui.theme.TextPrimary
+import com.example.fourthwall.viewmodel.SettingsViewModel
 
 @Composable
 fun SettingsScreen(
     nama: String,
     role: String,
+    onNamaUpdated: (String) -> Unit,
     onOpenExploreSearch: () -> Unit,
     onOpenGenre: () -> Unit,
     onLogout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = viewModel()
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var displayName by rememberSaveable(nama) { mutableStateOf(nama) }
-    var oldPassword by rememberSaveable { mutableStateOf("") }
-    var newPassword by rememberSaveable { mutableStateOf("") }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
-    var notice by rememberSaveable { mutableStateOf<String?>(null) }
+    var oldPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+
+    LaunchedEffect(state.clearPasswordTick) {
+        if (state.clearPasswordTick > 0) {
+            oldPassword = ""
+            newPassword = ""
+            confirmPassword = ""
+        }
+    }
 
     Column(
         modifier = modifier
@@ -76,8 +94,11 @@ fun SettingsScreen(
             color = TextPrimary
         )
 
-        notice?.let {
+        state.notice?.let {
             Text(text = it, fontSize = 12.sp, color = AccentPink)
+        }
+        state.error?.let {
+            Text(text = it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
         }
 
         GlassGlowBox(cornerRadius = 22, modifier = Modifier.fillMaxWidth()) {
@@ -92,11 +113,11 @@ fun SettingsScreen(
                     value = displayName,
                     onValueChange = {
                         displayName = it
-                        notice = null
+                        viewModel.clearMessages()
                     },
                     placeholder = "admaja_bahari",
-                    errorText = null,
-                    enabled = true,
+                    errorText = state.namaError,
+                    enabled = !state.isSavingName,
                     imeAction = ImeAction.Done
                 )
 
@@ -106,17 +127,25 @@ fun SettingsScreen(
                         .height(48.dp)
                         .clip(RoundedCornerShape(24.dp))
                         .background(AccentPink)
-                        .clickable {
-                            notice = "Endpoint pembaruan profil akan diaktifkan pada tahap Pengaturan Akun."
+                        .clickable(enabled = !state.isSavingName) {
+                            viewModel.updateName(displayName, onNamaUpdated)
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Simpan Nama Pengguna",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OnAccent
-                    )
+                    if (state.isSavingName) {
+                        CircularProgressIndicator(
+                            color = OnAccent,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "Simpan Nama Pengguna",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OnAccent
+                        )
+                    }
                 }
             }
         }
@@ -140,11 +169,11 @@ fun SettingsScreen(
                     value = oldPassword,
                     onValueChange = {
                         oldPassword = it
-                        notice = null
+                        viewModel.clearMessages()
                     },
                     placeholder = "••••••••",
-                    errorText = null,
-                    enabled = true,
+                    errorText = state.passwordLamaError,
+                    enabled = !state.isSavingPassword,
                     keyboardType = KeyboardType.Password,
                     isPassword = true
                 )
@@ -154,11 +183,11 @@ fun SettingsScreen(
                     value = newPassword,
                     onValueChange = {
                         newPassword = it
-                        notice = null
+                        viewModel.clearMessages()
                     },
-                    placeholder = "••••••••",
-                    errorText = null,
-                    enabled = true,
+                    placeholder = "Minimal 8 karakter",
+                    errorText = state.passwordBaruError,
+                    enabled = !state.isSavingPassword,
                     keyboardType = KeyboardType.Password,
                     isPassword = true
                 )
@@ -168,11 +197,11 @@ fun SettingsScreen(
                     value = confirmPassword,
                     onValueChange = {
                         confirmPassword = it
-                        notice = null
+                        viewModel.clearMessages()
                     },
-                    placeholder = "••••••••",
-                    errorText = null,
-                    enabled = true,
+                    placeholder = "Ulangi password baru",
+                    errorText = state.konfirmasiError,
+                    enabled = !state.isSavingPassword,
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                     isPassword = true
@@ -184,17 +213,25 @@ fun SettingsScreen(
                         .height(48.dp)
                         .clip(RoundedCornerShape(24.dp))
                         .background(AccentPink)
-                        .clickable {
-                            notice = "Endpoint ubah password akan diaktifkan pada tahap Pengaturan Akun."
+                        .clickable(enabled = !state.isSavingPassword) {
+                            viewModel.updatePassword(oldPassword, newPassword, confirmPassword)
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Perbarui Password",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = OnAccent
-                    )
+                    if (state.isSavingPassword) {
+                        CircularProgressIndicator(
+                            color = OnAccent,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "Perbarui Password",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = OnAccent
+                        )
+                    }
                 }
             }
         }

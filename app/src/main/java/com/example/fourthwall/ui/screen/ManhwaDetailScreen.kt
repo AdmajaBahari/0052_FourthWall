@@ -48,9 +48,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fourthwall.R
 import com.example.fourthwall.data.model.Catatan
 import com.example.fourthwall.data.model.CatatanRequest
+import com.example.fourthwall.data.model.Koleksi
 import com.example.fourthwall.data.model.Manhwa
 import com.example.fourthwall.data.model.Progres
 import com.example.fourthwall.repository.CatatanRepository
+import com.example.fourthwall.repository.KoleksiRepository
 import com.example.fourthwall.repository.ProgresRepository
 import com.example.fourthwall.ui.component.CoverImage
 import com.example.fourthwall.ui.component.FigmaStatusChip
@@ -85,9 +87,12 @@ fun ManhwaDetailScreen(
     val scope = rememberCoroutineScope()
     val progresRepository = remember { ProgresRepository() }
     val catatanRepository = remember { CatatanRepository() }
+    val koleksiRepository = remember { KoleksiRepository() }
 
     var myProgres by remember { mutableStateOf<Progres?>(null) }
     var myNotes by remember { mutableStateOf<List<Catatan>>(emptyList()) }
+    var myKoleksi by remember { mutableStateOf<List<Koleksi>>(emptyList()) }
+    var showKoleksiDialog by remember { mutableStateOf(false) }
     var noteForm by remember { mutableStateOf<CatatanForm?>(null) }
     var isNoteSaving by remember { mutableStateOf(false) }
     var deleteNoteTarget by remember { mutableStateOf<Catatan?>(null) }
@@ -101,6 +106,9 @@ fun ManhwaDetailScreen(
             }
             catatanRepository.list("", manhwaId).onSuccess { list ->
                 myNotes = list
+            }
+            koleksiRepository.list("").onSuccess { list ->
+                myKoleksi = list
             }
         }
     }
@@ -151,7 +159,8 @@ fun ManhwaDetailScreen(
                         koleksiNotice = koleksiNotice,
                         onOpenProgres = { onOpenProgres(manhwa.id) },
                         onKoleksiClick = {
-                            koleksiNotice = "Fitur Koleksi pribadi segera hadir."
+                            koleksiNotice = null
+                            showKoleksiDialog = true
                         }
                     )
 
@@ -292,6 +301,80 @@ fun ManhwaDetailScreen(
             dismissButton = {
                 TextButton(onClick = { deleteNoteTarget = null }) {
                     Text("Batal", color = TextSecondary)
+                }
+            }
+        )
+    }
+
+    if (showKoleksiDialog) {
+        AlertDialog(
+            onDismissRequest = { showKoleksiDialog = false },
+            containerColor = SurfaceDark,
+            title = { Text("Simpan ke Koleksi", fontWeight = FontWeight.Bold) },
+            text = {
+                if (myKoleksi.isEmpty()) {
+                    Text(
+                        text = "Belum ada koleksi. Buat koleksi dulu di menu Library > Koleksi.",
+                        fontSize = 13.sp,
+                        color = TextSecondary
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        myKoleksi.forEach { koleksi ->
+                            val sudahMasuk = manhwaId in koleksi.manhwaIds
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (sudahMasuk) GlassAccentFill else GlassFill)
+                                    .clickable {
+                                        scope.launch {
+                                            val result = if (sudahMasuk) {
+                                                koleksiRepository.removeManhwa(koleksi.id, manhwaId)
+                                            } else {
+                                                koleksiRepository.addManhwa(koleksi.id, manhwaId)
+                                            }
+                                            result
+                                                .onSuccess { res ->
+                                                    koleksiNotice = res.message
+                                                    loadUserExtras()
+                                                }
+                                                .onFailure { err ->
+                                                    koleksiNotice = err.message
+                                                }
+                                        }
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = koleksi.nama,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextPrimary
+                                    )
+                                    Text(
+                                        text = "${koleksi.jumlahManhwa} manhwa",
+                                        fontSize = 11.sp,
+                                        color = TextSecondary
+                                    )
+                                }
+                                Text(
+                                    text = if (sudahMasuk) "✓ Tersimpan" else "+ Tambah",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (sudahMasuk) AccentPink else TextSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showKoleksiDialog = false }) {
+                    Text("Tutup", color = AccentPink)
                 }
             }
         )

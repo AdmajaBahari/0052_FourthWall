@@ -53,6 +53,13 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { loadProfile() }
     }
 
+    fun updateNama(nama: String) {
+        val current = _state.value
+        if (current is SessionState.LoggedIn) {
+            _state.value = current.copy(nama = nama)
+        }
+    }
+
     fun logout() {
         viewModelScope.launch { tokenManager.clearSession() }
     }

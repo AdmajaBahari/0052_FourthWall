@@ -24,6 +24,7 @@ import com.example.fourthwall.ui.component.GlassBottomBar
 import com.example.fourthwall.ui.component.MainTab
 import com.example.fourthwall.ui.screen.GenreScreen
 import com.example.fourthwall.ui.screen.HomeScreen
+import com.example.fourthwall.ui.screen.KoleksiDetailScreen
 import com.example.fourthwall.ui.screen.LibraryScreen
 import com.example.fourthwall.ui.screen.LoginScreen
 import com.example.fourthwall.ui.screen.ManhwaDetailScreen
@@ -175,6 +176,11 @@ fun AppNavHost(
                                 launchSingleTop = true
                             }
                         },
+                        onOpenKoleksiDetail = { koleksiId ->
+                            navController.navigate(Routes.koleksiDetail(koleksiId)) {
+                                launchSingleTop = true
+                            }
+                        },
                         onOpenExplore = { navigateMainTab(Routes.explore(false)) },
                         onOpenGenre = {
                             navController.navigate(Routes.GENRE) { launchSingleTop = true }
@@ -190,6 +196,7 @@ fun AppNavHost(
                     SettingsScreen(
                         nama = user.nama,
                         role = user.role,
+                        onNamaUpdated = sessionViewModel::updateNama,
                         onOpenExploreSearch = { navigateMainTab(Routes.explore(true)) },
                         onOpenGenre = {
                             navController.navigate(Routes.GENRE) { launchSingleTop = true }
@@ -232,6 +239,20 @@ fun AppNavHost(
                 ProgresDetailScreen(
                     manhwaId = entry.arguments?.getInt("manhwaId") ?: 0,
                     onBack = dropUnlessResumed { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = Routes.KOLEKSI_DETAIL,
+                arguments = listOf(navArgument("koleksiId") { type = NavType.IntType })
+            ) { entry ->
+                KoleksiDetailScreen(
+                    koleksiId = entry.arguments?.getInt("koleksiId") ?: 0,
+                    onBack = dropUnlessResumed { navController.popBackStack() },
+                    onOpenManhwaDetail = { id ->
+                        navController.navigate(Routes.manhwaDetail(id)) {
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
         }

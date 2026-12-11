@@ -143,4 +143,66 @@ async function profile(req, res) {
   }
 }
 
-module.exports = { register, login, refresh, profile };
+// PUT /api/auth/profile  { nama } (REQ-SET-1, REQ-SET-4)
+async function updateProfile(req, res) {
+  try {
+    const nama = teks(req.body?.nama);
+    if (nama.length < 3 || nama.length > 100) {
+      return res.status(400).json({ message: 'Nama pengguna harus 3 sampai 100 karakter' });
+    }
+
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User tidak ditemukan' });
+    }
+
+    await user.update({ nama });
+    return res.json({
+      id: user.id,
+      nama: user.nama,
+      email: user.email,
+      role: user.role,
+    });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+// PUT /api/auth/password  { passwordLama, passwordBaru, konfirmasiPassword } (REQ-SET-2..4)
+async function updatePassword(req, res) {
+  try {
+    const passwordLama = typeof req.body?.passwordLama === 'string' ? req.body.passwordLama : '';
+    const passwordBaru = typeof req.body?.passwordBaru === 'string' ? req.body.passwordBaru : '';
+    const konfirmasiPassword =
+      typeof req.body?.konfirmasiPassword === 'string' ? req.body.konfirmasiPassword : '';
+
+    if (!passwordLama || !passwordBaru || !konfirmasiPassword) {
+      return res.status(400).json({ message: 'Semua kolom password wajib diisi' });
+    }
+    if (passwordBaru.length < 8) {
+      return res.status(400).json({ message: 'Password baru minimal 8 karakter' });
+    }
+    if (passwordBaru !== konfirmasiPassword) {
+      return res.status(400).json({ message: 'Konfirmasi password baru tidak sama' });
+    }
+
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User tidak ditemukan' });
+    }
+
+    const cocok = await bcrypt.compare(passwordLama, user.password_hash);
+    if (!cocok) {
+      return res.status(400).json({ message: 'Password lama salah' });
+    }
+
+    const password_hash = await bcrypt.hash(passwordBaru, 10);
+    await user.update({ password_hash });
+
+    return res.json({ message: 'Password berhasil diperbarui' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan server' });
+  }
+}
+
+module.exports = { register, login, refresh, profile, updateProfile, updatePassword };

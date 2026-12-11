@@ -16,6 +16,16 @@ data class RefreshTokenRequest(
     val refreshToken: String
 )
 
+data class UpdateProfileRequest(
+    val nama: String
+)
+
+data class UpdatePasswordRequest(
+    val passwordLama: String,
+    val passwordBaru: String,
+    val konfirmasiPassword: String
+)
+
 // Response models
 data class RegisterResponse(
     val id: Int,

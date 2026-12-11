@@ -58,6 +58,7 @@ import com.example.fourthwall.ui.theme.OnAccent
 import com.example.fourthwall.ui.theme.TextPrimary
 import com.example.fourthwall.ui.theme.TextSecondary
 import com.example.fourthwall.viewmodel.CatatanViewModel
+import com.example.fourthwall.viewmodel.KoleksiViewModel
 import com.example.fourthwall.viewmodel.ProgresViewModel
 
 private val LIBRARY_TABS = listOf("Progres", "Catatan", "Koleksi")
@@ -69,6 +70,7 @@ fun LibraryScreen(
     initialTab: Int = 0,
     initialStatus: String? = null,
     onOpenProgresDetail: (Int) -> Unit,
+    onOpenKoleksiDetail: (Int) -> Unit = {},
     onOpenExplore: () -> Unit,
     onOpenGenre: () -> Unit = {},
     onOpenSettings: () -> Unit,
@@ -130,12 +132,13 @@ fun LibraryScreen(
 
     val progresViewModel: ProgresViewModel = viewModel()
     val catatanViewModel: CatatanViewModel = viewModel()
+    val koleksiViewModel: KoleksiViewModel = viewModel()
     var selectedTab by rememberSaveable(initialTab) { mutableIntStateOf(initialTab) }
     var showSearch by rememberSaveable { mutableStateOf(false) }
 
     val progresState by progresViewModel.uiState.collectAsStateWithLifecycle()
     val catatanState by catatanViewModel.uiState.collectAsStateWithLifecycle()
-    var koleksiQuery by rememberSaveable { mutableStateOf("") }
+    val koleksiState by koleksiViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(initialStatus) {
         if (initialTab == 0 && initialStatus != null) {
@@ -172,8 +175,8 @@ fun LibraryScreen(
                 )
 
                 else -> FigmaSearchField(
-                    value = koleksiQuery,
-                    onValueChange = { koleksiQuery = it },
+                    value = koleksiState.query,
+                    onValueChange = koleksiViewModel::onQueryChange,
                     placeholder = "Cari nama koleksi..."
                 )
             }
@@ -227,7 +230,9 @@ fun LibraryScreen(
                 modifier = Modifier.weight(1f)
             )
 
-            else -> KoleksiPlaceholderTab(
+            else -> KoleksiTabContent(
+                onOpenDetail = onOpenKoleksiDetail,
+                viewModel = koleksiViewModel,
                 modifier = Modifier.weight(1f)
             )
         }

@@ -5,6 +5,7 @@ const genreRoutes = require('./routes/genreRoutes');
 const manhwaRoutes = require('./routes/manhwaRoutes');
 const progresRoutes = require('./routes/progresRoutes');
 const catatanRoutes = require('./routes/catatanRoutes');
+const koleksiRoutes = require('./routes/koleksiRoutes');
 
 const app = express();
 
@@ -28,5 +29,6 @@ app.use('/api/genres', genreRoutes);
 app.use('/api/manhwa', manhwaRoutes);
 app.use('/api/progres', progresRoutes);
 app.use('/api/catatan', catatanRoutes);
+app.use('/api/koleksi', koleksiRoutes);
 
 module.exports = app;
