@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fourthwall.data.model.Manhwa
+import com.example.fourthwall.ui.component.CoverImage
 import com.example.fourthwall.ui.component.ScreenHeader
 import com.example.fourthwall.ui.theme.GlassFill
 import com.example.fourthwall.ui.theme.GlassStroke
@@ -60,7 +63,16 @@ fun ManhwaDetailScreen(
                 TextButton(onClick = { viewModel.loadDetail(manhwaId) }) { Text("Coba lagi") }
             }
 
-            manhwa != null -> DetailContent(manhwa)
+            manhwa != null -> {
+                CoverImage(
+                    coverPath = manhwa.coverPath,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(180.dp)
+                        .height(260.dp)
+                )
+                DetailContent(manhwa)
+            }
 
             else -> CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally)
