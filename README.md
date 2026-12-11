@@ -46,9 +46,9 @@ FourthWall membantu pembaca manhwa mencatat sampai chapter berapa mereka membaca
 
 ## Cara Menjalankan
 
-1. Jalankan MySQL di Laragon (port 3307).
-2. Impor `backend/database/schema.sql`, lalu `backend/database/migrations/002_kolom_srs.sql`.
-3. Salin `backend/.env.example` menjadi `backend/.env`, lalu isi kedua JWT secret.
+1. Buka Laragon, klik **Start All** dan pastikan MySQL berjalan (default port `3307`, atau sesuaikan `DB_PORT` di `backend/.env` jika Laragon memakai port `3306`).
+2. Buat database `fourthwall` di MySQL (via phpMyAdmin / HeidiSQL di Laragon), lalu impor `backend/database/schema.sql` dan `backend/database/migrations/002_kolom_srs.sql`.
+3. Salin `backend/.env.example` menjadi `backend/.env`, pastikan konfigurasi MySQL Laragon sesuai (`DB_HOST=127.0.0.1`, `DB_PORT=3307`, `DB_NAME=fourthwall`, `DB_USER=root`, `DB_PASS=` kosong), lalu isi `JWT_ACCESS_SECRET` dan `JWT_REFRESH_SECRET`.
 4. Di folder `backend`:
 
         npm install
@@ -82,7 +82,20 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/progres | Tambah progres, satu per manhwa (User) |
 | PUT | /api/progres/:id | Ubah chapter terakhir dan status (User) |
 | DELETE | /api/progres/:id | Hapus progres (User) |
+| GET | /api/catatan?search=&manhwaId= | Daftar dan cari catatan milik User (judul/isi) |
+| GET | /api/catatan/:id | Detail catatan milik User |
+| POST | /api/catatan | Tambah catatan pada manhwa (User) |
+| PUT | /api/catatan/:id | Ubah judul dan isi catatan (User) |
+| DELETE | /api/catatan/:id | Hapus catatan milik User |
 
 ## Status Fitur
 
 | Fitur | Status |
+|---|---|
+| Autentikasi (Register, Login, Refresh Token, Logout) | Selesai (Backend & Android) |
+| Genre (CRUDS) | Selesai (Backend & Android) |
+| Manhwa (CRUDS, Cover Lokal, Filter Genre) | Selesai (Backend & Android) |
+| Progres Baca, Ringkasan Home & Streak | Selesai (Backend & Android) |
+| Catatan (CRUDS, Pencarian, Detail dari Home) | Selesai (Backend & Android) |
+| Koleksi (Many-to-Many Manhwa) | Direncanakan |
+| Pengaturan Akun (Ubah Nama & Password) | Direncanakan |
