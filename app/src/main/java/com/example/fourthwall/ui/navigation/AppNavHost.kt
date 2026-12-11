@@ -5,11 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.fourthwall.ui.screen.GenreScreen
 import com.example.fourthwall.ui.screen.HomeScreen
 import com.example.fourthwall.ui.screen.LoginScreen
 import com.example.fourthwall.ui.screen.RegisterScreen
@@ -55,7 +57,17 @@ fun AppNavHost(
                 HomeScreen(
                     nama = user.nama,
                     role = user.role,
+                    onOpenGenre = { navController.navigate(Routes.GENRE) },
                     onLogout = sessionViewModel::logout
+                )
+            }
+        }
+        composable(Routes.GENRE) {
+            val user = session as? SessionState.LoggedIn
+            if (user != null) {
+                GenreScreen(
+                    isAdmin = user.role == "admin",
+                    onBack = dropUnlessResumed { navController.popBackStack() }
                 )
             }
         }
@@ -63,8 +75,12 @@ fun AppNavHost(
 
     LaunchedEffect(session) {
         val current = navController.currentDestination?.route
+        val onEntryPage = current == Routes.SPLASH ||
+                current == Routes.LOGIN ||
+                current == Routes.REGISTER
         val target = when (session) {
-            is SessionState.LoggedIn -> Routes.HOME
+            // Jangan tarik pengguna ke Home kalau sedang di halaman lain.
+            is SessionState.LoggedIn -> if (onEntryPage) Routes.HOME else null
             is SessionState.LoggedOut ->
                 if (current == Routes.REGISTER) null else Routes.LOGIN
             is SessionState.Failed -> Routes.SPLASH

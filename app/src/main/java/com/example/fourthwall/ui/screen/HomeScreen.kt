@@ -11,22 +11,27 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.fourthwall.ui.theme.FourthWallTheme
 
 @Composable
 fun HomeScreen(
     nama: String,
     role: String,
+    onOpenGenre: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isAdmin = role == "admin"
-    val menus = if (isAdmin) {
-        listOf("Kelola Manhwa", "Kelola Genre")
+    // Menu dengan aksi null belum dibuat.
+    val menus: List<Pair<String, (() -> Unit)?>> = if (isAdmin) {
+        listOf("Kelola Manhwa" to null, "Kelola Genre" to onOpenGenre)
     } else {
-        listOf("Progres Baca", "Catatan", "Koleksi")
+        listOf(
+            "Daftar Genre" to onOpenGenre,
+            "Progres Baca" to null,
+            "Catatan" to null,
+            "Koleksi" to null
+        )
     }
 
     Column(
@@ -38,22 +43,18 @@ fun HomeScreen(
         Text(text = "Halo, $nama", style = MaterialTheme.typography.headlineMedium)
         Text(text = if (isAdmin) "Masuk sebagai Admin" else "Masuk sebagai User")
 
-        menus.forEach { menu ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Text(text = menu, modifier = Modifier.padding(16.dp))
+        menus.forEach { (label, action) ->
+            Card(
+                onClick = { action?.invoke() },
+                enabled = action != null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = label, modifier = Modifier.padding(16.dp))
             }
         }
 
         OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
             Text("Keluar")
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun HomeScreenAdminPreview() {
-    FourthWallTheme {
-        HomeScreen(nama = "Administrator", role = "admin", onLogout = {})
     }
 }
