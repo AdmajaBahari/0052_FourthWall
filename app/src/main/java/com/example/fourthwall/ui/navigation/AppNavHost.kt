@@ -18,6 +18,8 @@ import com.example.fourthwall.ui.screen.HomeScreen
 import com.example.fourthwall.ui.screen.LoginScreen
 import com.example.fourthwall.ui.screen.ManhwaDetailScreen
 import com.example.fourthwall.ui.screen.ManhwaScreen
+import com.example.fourthwall.ui.screen.ProgresDetailScreen
+import com.example.fourthwall.ui.screen.ProgresScreen
 import com.example.fourthwall.ui.screen.RegisterScreen
 import com.example.fourthwall.ui.screen.SplashScreen
 import com.example.fourthwall.viewmodel.SessionState
@@ -63,6 +65,14 @@ fun AppNavHost(
                     role = user.role,
                     onOpenManhwa = { navController.navigate(Routes.MANHWA) },
                     onOpenGenre = { navController.navigate(Routes.GENRE) },
+                    onOpenProgres = { status ->
+                        navController.navigate(Routes.progres(status)) { launchSingleTop = true }
+                    },
+                    onOpenProgresDetail = { manhwaId ->
+                        navController.navigate(Routes.progresDetail(manhwaId)) {
+                            launchSingleTop = true
+                        }
+                    },
                     onLogout = sessionViewModel::logout
                 )
             }
@@ -92,8 +102,45 @@ fun AppNavHost(
             route = Routes.MANHWA_DETAIL,
             arguments = listOf(navArgument("id") { type = NavType.IntType })
         ) { entry ->
-            ManhwaDetailScreen(
-                manhwaId = entry.arguments?.getInt("id") ?: 0,
+            val user = session as? SessionState.LoggedIn
+            if (user != null) {
+                ManhwaDetailScreen(
+                    manhwaId = entry.arguments?.getInt("id") ?: 0,
+                    isAdmin = user.role == "admin",
+                    onBack = dropUnlessResumed { navController.popBackStack() },
+                    onOpenProgres = { manhwaId ->
+                        navController.navigate(Routes.progresDetail(manhwaId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+        }
+        composable(
+            route = Routes.PROGRES,
+            arguments = listOf(
+                navArgument("status") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            ProgresScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenDetail = { manhwaId ->
+                    navController.navigate(Routes.progresDetail(manhwaId)) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable(
+            route = Routes.PROGRES_DETAIL,
+            arguments = listOf(navArgument("manhwaId") { type = NavType.IntType })
+        ) { entry ->
+            ProgresDetailScreen(
+                manhwaId = entry.arguments?.getInt("manhwaId") ?: 0,
                 onBack = dropUnlessResumed { navController.popBackStack() }
             )
         }
