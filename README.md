@@ -67,6 +67,11 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/auth/login | Login, mengembalikan access dan refresh token |
 | POST | /api/auth/refresh | Meminta access token baru |
 | GET | /api/auth/profile | Data pengguna yang sedang login |
+| GET | /api/manhwa?search=&genreId= | Daftar, cari, dan filter manhwa |
+| GET | /api/manhwa/:id | Detail manhwa |
+| POST | /api/manhwa | Tambah manhwa (Admin) |
+| PUT | /api/manhwa/:id | Ubah manhwa (Admin) |
+| DELETE | /api/manhwa/:id | Hapus manhwa (Admin) |
 
 ## Status Fitur
 
