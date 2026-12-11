@@ -13,14 +13,20 @@ android {
         applicationId = "com.example.fourthwall"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            // Emulator: 10.0.2.2 = laptop (host)
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/api/\"")
+        }
         release {
+            // HP fisik: IP laptop di Wi-Fi yang sama (cek ulang dengan ipconfig sebelum demo)
+            buildConfigField("String", "BASE_URL", "\"http://192.168.1.31:3000/api/\"")
             optimization {
                 enable = false
             }
@@ -32,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
