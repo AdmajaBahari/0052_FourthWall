@@ -58,11 +58,13 @@ import com.example.fourthwall.ui.theme.GlassStroke
 import com.example.fourthwall.ui.theme.TextSecondary
 import com.example.fourthwall.viewmodel.ManhwaForm
 import com.example.fourthwall.viewmodel.ManhwaViewModel
+import androidx.compose.foundation.clickable
 
 @Composable
 fun ManhwaScreen(
     isAdmin: Boolean,
     onBack: () -> Unit,
+    onOpenDetail: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ManhwaViewModel = viewModel()
 ) {
@@ -134,6 +136,7 @@ fun ManhwaScreen(
                         ManhwaItem(
                             manhwa = manhwa,
                             isAdmin = isAdmin,
+                            onClick = { onOpenDetail(manhwa.id) },
                             onEdit = { viewModel.openEdit(manhwa) },
                             onDelete = { viewModel.askDelete(manhwa) }
                         )
@@ -184,6 +187,7 @@ fun ManhwaScreen(
 private fun ManhwaItem(
     manhwa: Manhwa,
     isAdmin: Boolean,
+    onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -192,6 +196,7 @@ private fun ManhwaItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
+            .clickable(onClick = onClick)
             .background(GlassFill)
             .border(1.dp, GlassStroke, shape)
             .padding(horizontal = 16.dp, vertical = 12.dp),

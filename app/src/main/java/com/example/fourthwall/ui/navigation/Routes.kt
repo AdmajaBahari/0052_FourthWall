@@ -8,4 +8,7 @@ object Routes {
     const val GENRE = "genre"
 
     const val MANHWA = "manhwa"
+
+    const val MANHWA_DETAIL = "manhwa/{id}"
+    fun manhwaDetail(id: Int) = "manhwa/$id"
 }

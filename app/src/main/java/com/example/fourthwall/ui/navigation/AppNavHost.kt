@@ -8,17 +8,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.fourthwall.ui.screen.GenreScreen
 import com.example.fourthwall.ui.screen.HomeScreen
 import com.example.fourthwall.ui.screen.LoginScreen
+import com.example.fourthwall.ui.screen.ManhwaDetailScreen
+import com.example.fourthwall.ui.screen.ManhwaScreen
 import com.example.fourthwall.ui.screen.RegisterScreen
 import com.example.fourthwall.ui.screen.SplashScreen
 import com.example.fourthwall.viewmodel.SessionState
 import com.example.fourthwall.viewmodel.SessionViewModel
-import com.example.fourthwall.ui.screen.ManhwaScreen
 
 @Composable
 fun AppNavHost(
@@ -78,9 +81,21 @@ fun AppNavHost(
             if (user != null) {
                 ManhwaScreen(
                     isAdmin = user.role == "admin",
-                    onBack = dropUnlessResumed { navController.popBackStack() }
+                    onBack = dropUnlessResumed { navController.popBackStack() },
+                    onOpenDetail = { id ->
+                        navController.navigate(Routes.manhwaDetail(id)) { launchSingleTop = true }
+                    }
                 )
             }
+        }
+        composable(
+            route = Routes.MANHWA_DETAIL,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            ManhwaDetailScreen(
+                manhwaId = entry.arguments?.getInt("id") ?: 0,
+                onBack = dropUnlessResumed { navController.popBackStack() }
+            )
         }
     }
 
