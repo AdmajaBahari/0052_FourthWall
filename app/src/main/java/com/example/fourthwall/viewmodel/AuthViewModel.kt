@@ -14,11 +14,16 @@ import kotlinx.coroutines.launch
 
 data class AuthUiState(
     val isLoading: Boolean = false,
-    val isSuccess: Boolean = false,
     val errorMessage: String? = null,
+    val namaError: String? = null,
+    val emailError: String? = null,
+    val passwordError: String? = null,
+    val konfirmasiError: String? = null,
     val loginResponse: LoginResponse? = null,
     val registerResponse: RegisterResponse? = null
 )
+
+private val EMAIL_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -29,84 +34,74 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     fun login(email: String, password: String) {
-        if (email.isBlank() || password.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "Email dan password tidak boleh kosong"
-            )
+        val checked = AuthUiState(
+            emailError = validateEmail(email),
+            passwordError = if (password.isEmpty()) "Password wajib diisi" else null
+        )
+        if (checked.emailError != null || checked.passwordError != null) {
+            _uiState.value = checked
             return
         }
 
-        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-
+        _uiState.value = AuthUiState(isLoading = true)
         viewModelScope.launch {
-            val result = authRepository.login(email, password)
-            result.onSuccess { response ->
-                try {
-                    // Token disimpan dulu, baru UI diberi tahu sukses dan pindah halaman.
-                    tokenManager.saveSession(
-                        accessToken = response.accessToken,
-                        refreshToken = response.refreshToken,
-                        user = response.user
-                    )
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        isSuccess = true,
-                        loginResponse = response
-                    )
-                } catch (e: Exception) {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        isSuccess = false,
-                        errorMessage = "Gagal menyimpan sesi login"
-                    )
+            authRepository.login(email, password)
+                .onSuccess { response ->
+                    try {
+                        tokenManager.saveSession(
+                            accessToken = response.accessToken,
+                            refreshToken = response.refreshToken,
+                            user = response.user
+                        )
+                        _uiState.value = AuthUiState(loginResponse = response)
+                    } catch (e: Exception) {
+                        _uiState.value = AuthUiState(errorMessage = "Gagal menyimpan sesi login")
+                    }
                 }
-            }.onFailure { exception ->
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isSuccess = false,
-                    errorMessage = exception.message ?: "Login gagal"
-                )
-            }
+                .onFailure { _uiState.value = AuthUiState(errorMessage = it.message) }
         }
     }
 
-    fun register(nama: String, email: String, password: String) {
-        if (nama.isBlank() || email.isBlank() || password.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "Nama, email, dan password tidak boleh kosong"
-            )
+    fun register(nama: String, email: String, password: String, konfirmasi: String) {
+        val checked = AuthUiState(
+            namaError = if (nama.length !in 3..100) "Nama harus 3 sampai 100 karakter" else null,
+            emailError = validateEmail(email),
+            passwordError = if (password.length < 8) "Password minimal 8 karakter" else null,
+            konfirmasiError = if (konfirmasi != password) "Konfirmasi password tidak sama" else null
+        )
+        val hasError = listOf(
+            checked.namaError,
+            checked.emailError,
+            checked.passwordError,
+            checked.konfirmasiError
+        ).any { it != null }
+        if (hasError) {
+            _uiState.value = checked
             return
         }
 
-        if (password.length < 6) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "Password minimal 6 karakter"
-            )
-            return
-        }
-
-        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-
+        _uiState.value = AuthUiState(isLoading = true)
         viewModelScope.launch {
-            val result = authRepository.register(nama, email, password)
-            result.onSuccess { response ->
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isSuccess = true,
-                    registerResponse = response
-                )
-            }.onFailure { exception ->
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isSuccess = false,
-                    errorMessage = exception.message ?: "Registrasi gagal"
-                )
-            }
+            authRepository.register(nama, email, password)
+                .onSuccess { _uiState.value = AuthUiState(registerResponse = it) }
+                .onFailure { _uiState.value = AuthUiState(errorMessage = it.message) }
         }
+    }
+
+    private fun validateEmail(email: String): String? = when {
+        email.isBlank() -> "Email wajib diisi"
+        !EMAIL_REGEX.matches(email) -> "Format email tidak valid"
+        else -> null
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(errorMessage = null)
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            namaError = null,
+            emailError = null,
+            passwordError = null,
+            konfirmasiError = null
+        )
     }
 
     fun resetState() {
