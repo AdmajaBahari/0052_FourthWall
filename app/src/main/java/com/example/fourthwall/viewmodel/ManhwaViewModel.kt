@@ -1,7 +1,10 @@
 package com.example.fourthwall.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fourthwall.data.local.CoverStorage
 import com.example.fourthwall.data.model.Genre
 import com.example.fourthwall.data.model.Manhwa
 import com.example.fourthwall.data.model.ManhwaRequest
@@ -24,6 +27,8 @@ data class ManhwaForm(
     val genreId: Int? = null,
     val chapterTerbaru: String = "0",
     val statusTerbit: String = "Ongoing",
+    val coverPath: String? = null,
+    val coverUri: Uri? = null,
     val judulError: String? = null,
     val authorError: String? = null,
     val sinopsisError: String? = null,
@@ -54,10 +59,11 @@ data class ManhwaUiState(
     val isDetailDeleted: Boolean = false
 )
 
-class ManhwaViewModel : ViewModel() {
+class ManhwaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = ManhwaRepository()
     private val genreRepository = GenreRepository()
+    private val coverStorage = CoverStorage(application)
     private var loadJob: Job? = null
 
     private val _uiState = MutableStateFlow(ManhwaUiState())
@@ -142,7 +148,8 @@ class ManhwaViewModel : ViewModel() {
                     sinopsis = manhwa.sinopsis,
                     genreId = manhwa.genreId,
                     chapterTerbaru = manhwa.chapterTerbaru.toString(),
-                    statusTerbit = manhwa.statusTerbit
+                    statusTerbit = manhwa.statusTerbit,
+                    coverPath = manhwa.coverPath
                 ),
                 notice = null
             )
@@ -177,6 +184,9 @@ class ManhwaViewModel : ViewModel() {
     fun onStatusChange(value: String) =
         updateForm { it.copy(statusTerbit = value) }
 
+    fun onCoverPick(uri: Uri) =
+        updateForm { it.copy(coverUri = uri) }
+
     fun save() {
         val form = _uiState.value.form ?: return
         if (_uiState.value.isSaving) return
@@ -200,17 +210,28 @@ class ManhwaViewModel : ViewModel() {
             return
         }
 
-        val request = ManhwaRequest(
-            genreId = genreId,
-            judul = judul,
-            author = author,
-            sinopsis = sinopsis,
-            chapterTerbaru = chapter,
-            statusTerbit = form.statusTerbit
-        )
-
         _uiState.update { it.copy(form = checked, isSaving = true) }
         viewModelScope.launch {
+            val newCover = form.coverUri?.let { coverStorage.save(it) }
+            if (form.coverUri != null && newCover == null) {
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        form = it.form?.copy(serverError = "Gagal menyimpan cover")
+                    )
+                }
+                return@launch
+            }
+
+            val request = ManhwaRequest(
+                genreId = genreId,
+                judul = judul,
+                author = author,
+                sinopsis = sinopsis,
+                chapterTerbaru = chapter,
+                statusTerbit = form.statusTerbit,
+                coverPath = newCover ?: form.coverPath
+            )
             val result = if (form.id == null) {
                 repository.create(request)
             } else {
@@ -218,6 +239,8 @@ class ManhwaViewModel : ViewModel() {
             }
             result
                 .onSuccess { saved ->
+                    // Hapus file cover lama jika sudah diganti.
+                    if (newCover != null) coverStorage.delete(form.coverPath)
                     _uiState.update {
                         it.copy(
                             isSaving = false,
@@ -229,6 +252,7 @@ class ManhwaViewModel : ViewModel() {
                     load()
                 }
                 .onFailure { error ->
+                    coverStorage.delete(newCover)
                     _uiState.update {
                         it.copy(
                             isSaving = false,
@@ -253,6 +277,7 @@ class ManhwaViewModel : ViewModel() {
         viewModelScope.launch {
             repository.delete(target.id)
                 .onSuccess { response ->
+                    coverStorage.delete(target.coverPath)
                     _uiState.update {
                         it.copy(
                             notice = response.message,
