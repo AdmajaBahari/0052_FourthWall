@@ -72,10 +72,10 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | POST | /api/manhwa | Tambah manhwa (Admin) |
 | PUT | /api/manhwa/:id | Ubah manhwa (Admin) |
 | DELETE | /api/manhwa/:id | Hapus manhwa (Admin) |
-| GET | /api/genre?search= | Daftar dan cari genre |
-| POST | /api/genre | Tambah genre (Admin) |
-| PUT | /api/genre/:id | Ubah genre (Admin) |
-| DELETE | /api/genre/:id | Hapus genre (Admin), ditolak jika masih dipakai manhwa |
+| GET | /api/genres?search= | Daftar dan cari genre |
+| POST | /api/genres | Tambah genre (Admin) |
+| PUT | /api/genres/:id | Ubah genre (Admin) |
+| DELETE | /api/genres/:id | Hapus genre (Admin), ditolak jika masih dipakai manhwa |
 
 ## Status Fitur
 
