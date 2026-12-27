@@ -22,3 +22,6 @@ backend/uploads/
 
 # IDE
 .idea/
+
+# backend sudah dipindah ke repo 0052_API_FourthWall
+backend/
