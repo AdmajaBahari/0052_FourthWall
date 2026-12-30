@@ -40,24 +40,13 @@ FourthWall membantu pembaca manhwa mencatat sampai chapter berapa mereka membaca
 
     FourthWall-App/
     |-- app/       -> aplikasi Android (Jetpack Compose)
-    |-- backend/   -> REST API dan database
     |-- docs/      -> ERD dan dokumen pendukung
     |-- README.md
 
 ## Cara Menjalankan
 
-1. Buka Laragon, klik **Start All** dan pastikan MySQL berjalan (default port `3307`, atau sesuaikan `DB_PORT` di `backend/.env` jika Laragon memakai port `3306`).
-2. Buat database `fourthwall` di MySQL (via phpMyAdmin / HeidiSQL di Laragon), lalu impor `backend/database/schema.sql` dan `backend/database/migrations/002_kolom_srs.sql`.
-3. Salin `backend/.env.example` menjadi `backend/.env`, pastikan konfigurasi MySQL Laragon sesuai (`DB_HOST=127.0.0.1`, `DB_PORT=3307`, `DB_NAME=fourthwall`, `DB_USER=root`, `DB_PASS=` kosong), lalu isi `JWT_ACCESS_SECRET` dan `JWT_REFRESH_SECRET`.
-4. Di folder `backend`:
-
-        npm install
-        node src/seed.js
-        npm run dev
-
-5. Buka project di Android Studio, lalu jalankan di emulator.
-
-Akun admin dibuat oleh `backend/src/seed.js`.
+1. Backend REST API dan database berada di repository terpisah: https://github.com/AdmajaBahari/0052_API_FourthWall. Ikuti panduan instalasi dan cara menjalankan pada `README.md` di repo tersebut hingga server API berjalan.
+2. Buka project `FourthWall-App` ini di Android Studio, lalu jalankan aplikasi di emulator.
 
 ## Endpoint API
 
@@ -118,3 +107,5 @@ Akun admin dibuat oleh `backend/src/seed.js`.
 | 2026-11-19 | Penambahan dependensi Navigation Compose & ViewModel, struktur paket MVVM, dan kerangka layar login/register/home |
 | 2026-11-27 s.d. 2026-11-28 | Backend autentikasi JWT (register, login, refresh, profile, seed admin), DataStore token, `LoginScreen`/`RegisterScreen`, dan ERD 6 entitas |
 | 2026-12-11 | Sesi login/splash/logout per role, migrasi kolom SRS, fitur Genre, Manhwa + cover lokal, Progres Baca & streak, Catatan, Koleksi (many-to-many), Pengaturan Akun, penyesuaian UI Figma, avatar Admin, serta notifikasi popup |
+| 2026-12-27 | Backend dipindahkan ke repo API terpisah (0052_API_FourthWall) |
+| 2026-12-30 | Live suggestion, skeleton morph, dan animasi fade up di Explore |
