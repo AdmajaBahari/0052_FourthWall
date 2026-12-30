@@ -71,6 +71,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -719,6 +721,8 @@ fun FigmaSearchField(
     onSearch: (() -> Unit)? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val shape = RoundedCornerShape(23.dp)
     val borderColor by animateColorAsState(
         targetValue = if (isFocused) AccentPink.copy(alpha = 0.7f) else GlassStroke,
@@ -761,7 +765,16 @@ fun FigmaSearchField(
                 onValueChange = onValueChange,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        if (onSearch != null) {
+                            onSearch()
+                        } else {
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                        }
+                    }
+                ),
                 cursorBrush = SolidColor(AccentPink),
                 textStyle = TextStyle(
                     fontFamily = ManropeFontFamily,
