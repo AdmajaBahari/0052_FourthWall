@@ -70,6 +70,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import com.example.fourthwall.R
 import com.example.fourthwall.data.model.Manhwa
 import com.example.fourthwall.ui.component.CoverImage
@@ -123,10 +124,12 @@ fun ManhwaScreen(
     val shimmerBrush = rememberSkeletonShimmerBrush()
     val morphProgress = remember { Animatable(1f) }
     var wasLoading by remember { mutableStateOf(false) }
+    val animatedRowIds = remember { mutableSetOf<Int>() }
 
     LaunchedEffect(state.isLoading) {
         if (state.isLoading) {
             wasLoading = true
+            animatedRowIds.clear()
             morphProgress.snapTo(0f)
         } else if (wasLoading) {
             wasLoading = false
@@ -307,10 +310,51 @@ fun ManhwaScreen(
                                     items = rows,
                                     key = { row -> row.first().id }
                                 ) { rowItems ->
+                                    val rowKey = rowItems.first().id
+                                    val shouldAnimateFadeUp = remember(rowKey) {
+                                        rowKey !in animatedRowIds && morphProgress.value >= 1f
+                                    }
+                                    val fadeUpAlpha = remember(rowKey) {
+                                        Animatable(if (shouldAnimateFadeUp) 0f else 1f)
+                                    }
+                                    val fadeUpOffsetY = remember(rowKey) {
+                                        Animatable(if (shouldAnimateFadeUp) 1f else 0f)
+                                    }
+
+                                    LaunchedEffect(rowKey) {
+                                        if (shouldAnimateFadeUp) {
+                                            animatedRowIds.add(rowKey)
+                                            launch {
+                                                fadeUpAlpha.animateTo(
+                                                    targetValue = 1f,
+                                                    animationSpec = tween(
+                                                        durationMillis = 300,
+                                                        easing = FastOutSlowInEasing
+                                                    )
+                                                )
+                                            }
+                                            launch {
+                                                fadeUpOffsetY.animateTo(
+                                                    targetValue = 0f,
+                                                    animationSpec = tween(
+                                                        durationMillis = 300,
+                                                        easing = FastOutSlowInEasing
+                                                    )
+                                                )
+                                            }
+                                        } else {
+                                            animatedRowIds.add(rowKey)
+                                        }
+                                    }
+
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .animateItem(),
+                                            .animateItem()
+                                            .graphicsLayer {
+                                                alpha = fadeUpAlpha.value
+                                                translationY = fadeUpOffsetY.value * 24.dp.toPx()
+                                            },
                                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                                     ) {
                                         rowItems.forEach { manhwa ->
