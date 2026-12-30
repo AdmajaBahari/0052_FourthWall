@@ -378,6 +378,7 @@ fun ManhwaScreen(
                     query = state.query.trim(),
                     suggestions = state.manhwa.take(5),
                     isLoading = state.isLoading,
+                    loadError = state.loadError,
                     onSelect = { manhwa ->
                         suggestionDismissed = true
                         focusManager.clearFocus()
@@ -662,6 +663,7 @@ private fun LiveSuggestionDropdown(
     query: String,
     suggestions: List<Manhwa>,
     isLoading: Boolean,
+    loadError: String?,
     onSelect: (Manhwa) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -725,6 +727,15 @@ private fun LiveSuggestionDropdown(
                                 )
                             }
                         }
+                    }
+
+                    loadError != null -> {
+                        Text(
+                            text = loadError,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                        )
                     }
 
                     suggestions.isEmpty() -> {
