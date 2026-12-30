@@ -40,6 +40,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -712,7 +715,8 @@ fun FigmaSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
-    onFocusChange: ((Boolean) -> Unit)? = null
+    onFocusChange: ((Boolean) -> Unit)? = null,
+    onSearch: (() -> Unit)? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(23.dp)
@@ -756,6 +760,8 @@ fun FigmaSearchField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
                 cursorBrush = SolidColor(AccentPink),
                 textStyle = TextStyle(
                     fontFamily = ManropeFontFamily,

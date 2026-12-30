@@ -103,7 +103,7 @@ class ManhwaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun onQueryChange(query: String) {
-        _uiState.update { it.copy(query = query, notice = null) }
+        _uiState.update { it.copy(query = query, isLoading = true, loadError = null, notice = null) }
         load(delayMillis = 400)
     }
 
