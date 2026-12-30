@@ -121,7 +121,6 @@ fun ManhwaScreen(
 
     val showSuggestions = isSearchFocused && state.query.trim().length >= 3 && !suggestionDismissed
 
-    val shimmerBrush = rememberSkeletonShimmerBrush()
     val morphProgress = remember { Animatable(1f) }
     var wasLoading by remember { mutableStateOf(false) }
     val animatedRowIds = remember { mutableSetOf<Int>() }
@@ -273,11 +272,9 @@ fun ManhwaScreen(
                                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                                     ) {
                                         ManhwaCardSkeleton(
-                                            shimmerBrush = shimmerBrush,
                                             modifier = Modifier.weight(1f)
                                         )
                                         ManhwaCardSkeleton(
-                                            shimmerBrush = shimmerBrush,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -362,7 +359,6 @@ fun ManhwaScreen(
                                                 manhwa = manhwa,
                                                 badgeLabel = manhwa.genre,
                                                 morphProgress = morphProgress.value,
-                                                shimmerBrush = shimmerBrush,
                                                 onClick = { onOpenDetail(manhwa.id) },
                                                 modifier = Modifier.weight(1f)
                                             )
@@ -382,7 +378,6 @@ fun ManhwaScreen(
                     query = state.query.trim(),
                     suggestions = state.manhwa.take(5),
                     isLoading = state.isLoading,
-                    shimmerBrush = shimmerBrush,
                     onSelect = { manhwa ->
                         suggestionDismissed = true
                         focusManager.clearFocus()
@@ -464,8 +459,13 @@ private fun rememberSkeletonShimmerBrush(): Brush {
 }
 
 @Composable
+private fun ShimmerBox(modifier: Modifier = Modifier) {
+    val shimmerBrush = rememberSkeletonShimmerBrush()
+    Box(modifier = modifier.background(shimmerBrush))
+}
+
+@Composable
 private fun ManhwaCardSkeleton(
-    shimmerBrush: Brush,
     modifier: Modifier = Modifier
 ) {
     GlassGlowBox(
@@ -478,46 +478,41 @@ private fun ManhwaCardSkeleton(
                 .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
+            ShimmerBox(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(152.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(shimmerBrush)
             )
-            Box(
+            ShimmerBox(
                 modifier = Modifier
                     .fillMaxWidth(0.78f)
                     .height(16.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(shimmerBrush)
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Box(
+                ShimmerBox(
                     modifier = Modifier
                         .width(64.dp)
                         .height(20.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(shimmerBrush)
                 )
-                Box(
+                ShimmerBox(
                     modifier = Modifier
                         .width(38.dp)
                         .height(14.dp)
                         .clip(RoundedCornerShape(6.dp))
-                        .background(shimmerBrush)
                 )
             }
-            Box(
+            ShimmerBox(
                 modifier = Modifier
                     .width(76.dp)
                     .height(23.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(shimmerBrush)
             )
         }
     }
@@ -528,7 +523,6 @@ private fun MorphingManhwaCard(
     manhwa: Manhwa,
     badgeLabel: String,
     morphProgress: Float,
-    shimmerBrush: Brush,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -559,13 +553,12 @@ private fun MorphingManhwaCard(
                         .graphicsLayer { alpha = coverAlpha }
                 )
                 if (coverAlpha < 1f) {
-                    Box(
+                    ShimmerBox(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(152.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .graphicsLayer { alpha = 1f - coverAlpha }
-                            .background(shimmerBrush)
                     )
                 }
             }
@@ -581,13 +574,12 @@ private fun MorphingManhwaCard(
                     modifier = Modifier.graphicsLayer { alpha = titleBadgeAlpha }
                 )
                 if (titleBadgeAlpha < 1f) {
-                    Box(
+                    ShimmerBox(
                         modifier = Modifier
                             .fillMaxWidth(0.78f)
                             .height(16.dp)
                             .clip(RoundedCornerShape(6.dp))
                             .graphicsLayer { alpha = 1f - titleBadgeAlpha }
-                            .background(shimmerBrush)
                     )
                 }
             }
@@ -615,13 +607,12 @@ private fun MorphingManhwaCard(
                         )
                     }
                     if (titleBadgeAlpha < 1f) {
-                        Box(
+                        ShimmerBox(
                             modifier = Modifier
                                 .width(64.dp)
                                 .height(20.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .graphicsLayer { alpha = 1f - titleBadgeAlpha }
-                                .background(shimmerBrush)
                         )
                     }
                 }
@@ -635,13 +626,12 @@ private fun MorphingManhwaCard(
                         modifier = Modifier.graphicsLayer { alpha = bottomAlpha }
                     )
                     if (bottomAlpha < 1f) {
-                        Box(
+                        ShimmerBox(
                             modifier = Modifier
                                 .width(38.dp)
                                 .height(14.dp)
                                 .clip(RoundedCornerShape(6.dp))
                                 .graphicsLayer { alpha = 1f - bottomAlpha }
-                                .background(shimmerBrush)
                         )
                     }
                 }
@@ -653,13 +643,12 @@ private fun MorphingManhwaCard(
                     modifier = Modifier.graphicsLayer { alpha = bottomAlpha }
                 )
                 if (bottomAlpha < 1f) {
-                    Box(
+                    ShimmerBox(
                         modifier = Modifier
                             .width(76.dp)
                             .height(23.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .graphicsLayer { alpha = 1f - bottomAlpha }
-                            .background(shimmerBrush)
                     )
                 }
             }
@@ -673,7 +662,6 @@ private fun LiveSuggestionDropdown(
     query: String,
     suggestions: List<Manhwa>,
     isLoading: Boolean,
-    shimmerBrush: Brush,
     onSelect: (Manhwa) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -724,18 +712,16 @@ private fun LiveSuggestionDropdown(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Box(
+                                ShimmerBox(
                                     modifier = Modifier
                                         .size(16.dp)
                                         .clip(CircleShape)
-                                        .background(shimmerBrush)
                                 )
-                                Box(
+                                ShimmerBox(
                                     modifier = Modifier
                                         .fillMaxWidth(widthFraction)
                                         .height(14.dp)
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(shimmerBrush)
                                 )
                             }
                         }
